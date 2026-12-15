@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Activity, CheckCircle2, AlertCircle, RefreshCw } from "lucide-react";
 import { useHealth } from "@/features/system/use-health";
 
@@ -22,6 +23,27 @@ export default function HomePage() {
             </p>
           </div>
           <Activity className="h-8 w-8 text-indigo-600" />
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link
+            href="/login"
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            Đăng nhập
+          </Link>
+          <Link
+            href="/signup"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Đăng ký Organization
+          </Link>
+          <Link
+            href="/dashboard"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          >
+            Dashboard
+          </Link>
         </div>
 
         <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">

@@ -1,0 +1,152 @@
+openapi: 3.1.0
+info:
+  title: TTNCRM API
+  version: 0.1.0
+  description: Enterprise Hybrid SaaS CRM API (MVP Phase 1)
+servers:
+  - url: http://localhost:8080
+    description: Local Development Server
+paths:
+  /api/v1/health:
+    get:
+      summary: System health check
+      tags: [System]
+      responses:
+        "200":
+          description: Service is up
+  /api/v1/auth/signup:
+    post:
+      summary: Register a new user and Organization (ORG_ADMIN)
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignupRequest"
+      responses:
+        "201":
+          description: Organization and user created; HTTP-only auth cookies set
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation failed
+        "409":
+          description: Email already exists
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate user and set HTTP-only auth cookies
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid email or password
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotate refresh token cookie and issue new access token cookie
+      tags: [Auth]
+      responses:
+        "200":
+          description: Token refreshed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid or expired refresh token
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke refresh token and clear auth cookies
+      tags: [Auth]
+      responses:
+        "204":
+          description: Logged out
+  /api/v1/auth/me:
+    get:
+      summary: Get current authenticated user, tenant, and role
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Current session summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Authentication required
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: ttncrm_access_token
+  schemas:
+    SignupRequest:
+      type: object
+      required: [fullName, email, password, organizationName]
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+        organizationName:
+          type: string
+          minLength: 2
+          maxLength: 150
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            fullName:
+              type: string
+            email:
+              type: string
+        tenant:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            slug:
+              type: string
+        role:
+          type: string
+          enum: [ORG_ADMIN, SALES_MANAGER, SALES_REP, PRESALES, DELIVERY]
