@@ -1,0 +1,23 @@
+# TTNCRM — Local Development Infrastructure (PostgreSQL 16)
+services:
+  postgres:
+    image: docker.io/library/postgres:16-alpine
+    container_name: ttncrm-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ttncrm}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_dev_only}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ttncrm_pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro,Z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-ttncrm}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ttncrm_pgdata:

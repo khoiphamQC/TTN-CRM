@@ -1,0 +1,52 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: ttncrm-backend
+
+  datasource:
+    url: ${TTNCRM_DB_URL:jdbc:postgresql://localhost:5432/ttncrm}
+    username: ${TTNCRM_APP_DB_USER:ttncrm_app}
+    password: ${TTNCRM_APP_DB_PASSWORD:app_dev_only}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: ttncrm-hikari-pool
+      maximum-pool-size: 10
+      minimum-idle: 2
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    url: ${TTNCRM_DB_URL:jdbc:postgresql://localhost:5432/ttncrm}
+    user: ${TTNCRM_MIGRATOR_DB_USER:ttncrm_migrator}
+    password: ${TTNCRM_MIGRATOR_DB_PASSWORD:migrator_dev_only}
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.ttncrm: INFO
