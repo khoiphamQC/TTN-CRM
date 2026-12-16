@@ -120,6 +120,9 @@ Ngoài vai trò cốt lõi là Software Engineer, Agent chủ động kích ho�
 - Bật TypeScript `strict` mode; không dùng `any` tùy tiện.
 - Validate form bằng Zod + React Hook Form; gọi API qua lớp API client tập trung.
 - Không lặp lại business logic cốt lõi của backend ở frontend; không lưu access credentials trong `localStorage` nếu thiết kế auth yêu cầu HTTP-only cookie.
+- **UI/UX Design Workflow (kết hợp 2 skills trong `.agents/skills/`):**
+  1. **Trước khi dựng màn hình/component mới:** Đọc [ui-ux-pro-max](.agents/skills/ui-ux-pro-max/SKILL.md) để tra cứu pattern B2B Enterprise SaaS, phân cấp typography, bảng màu, chart/table density phù hợp với `Next.js + Tailwind + shadcn/ui` (tránh layout rập khuôn).
+  2. **Trong lúc code & trước khi hoàn thành UI:** Đọc [impeccable](.agents/skills/impeccable/SKILL.md) để critique/polish visual hierarchy, UX copy, loading/error/empty states, responsive, accessibility (a11y) và loại bỏ hoàn toàn kiểu thiết kế "AI slop" (gradient thừa, card lồng nhau không cần thiết).
 
 ### 6.3. Database (PostgreSQL / Flyway)
 - Mọi thay đổi schema đi qua Flyway migration có version và kế hoạch rollback/forward-fix.
@@ -176,6 +179,9 @@ cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ### 8.2. Git & Pull Request
 - **Branches:** `main`, `develop` (nếu dùng GitFlow), `feature/<name>`, `fix/<name>`, `hotfix/<name>`, `refactor/<name>`, `docs/<name>`, `test/<name>`.
 - **Conventional Commits:** `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf` (dùng scope như `fix(security):`, `feat(crm):`, `fix(tenancy):`, `test(auth):`).
+- **Pre-Push Security & Hygiene Check (Bắt buộc trước mọi lần `git push`):**
+  1. Kiểm tra `git status` & `git diff --cached`: đảm bảo không commit nhầm `.env`, `.env.local`, private keys (`*.pem`, `*.key`), file build/cache (`target/`, `node_modules/`, `.next/`), hoặc file nội bộ cần giấu (`.agents/` nếu không muốn public, logs, dumps).
+  2. Quét toàn bộ thay đổi xem có lộ secrets, API keys, webhook URLs, tokens, mật khẩu thật hoặc PII/email cá nhân không; chỉ được dùng placeholder/dev-only trong `.env.example` và test.
 - **Pull Request:** Ghi rõ mục tiêu, phạm vi thay đổi, tóm tắt implementation, bằng chứng test, tác động DB migration / API / security, và ảnh chụp nếu thay đổi UI.
 - Không tự ý merge vào nhánh chính hoặc deploy production khi chưa được người dùng cho phép.
 
