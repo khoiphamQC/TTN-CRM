@@ -1,8 +1,10 @@
 package com.ttncrm.sales.web;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -52,16 +54,16 @@ public final class SalesDtos {
             UUID primaryContactId,
             UUID stageId,
             @NotBlank @Size(max = 255) String title,
-            @DecimalMin("0.00") BigDecimal estimatedValue,
-            @Size(min = 3, max = 3) String currency,
+            @DecimalMin("0.00") @DecimalMax("9999999999999.99") BigDecimal estimatedValue,
+            @Pattern(regexp = "^[A-Za-z]{3}$", message = "Currency must be a 3-letter ISO code") String currency,
             LocalDate expectedCloseDate,
             UUID ownerId
     ) {}
 
     public record UpdateOpportunityRequest(
             @Size(max = 255) String title,
-            @DecimalMin("0.00") BigDecimal estimatedValue,
-            @Size(min = 3, max = 3) String currency,
+            @DecimalMin("0.00") @DecimalMax("9999999999999.99") BigDecimal estimatedValue,
+            @Pattern(regexp = "^[A-Za-z]{3}$", message = "Currency must be a 3-letter ISO code") String currency,
             LocalDate expectedCloseDate
     ) {}
 

@@ -82,7 +82,10 @@ export const createOpportunitySchema = z.object({
   accountId: z.string().uuid("Vui lòng chọn Account"),
   title: z.string().trim().min(1, "Vui lòng nhập tên Opportunity").max(255),
   estimatedValue: z.string().optional(),
-  currency: z.string().length(3),
+  currency: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{3}$/, "Mã tiền tệ phải gồm 3 chữ cái (VD: USD, VND)"),
   expectedCloseDate: z.string().optional(),
 });
 

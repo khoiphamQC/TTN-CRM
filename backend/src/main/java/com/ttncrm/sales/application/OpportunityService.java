@@ -118,6 +118,13 @@ public class OpportunityService {
                 ? stageRepository.findByIdAndTenantId(request.stageId(), principal.tenantId())
                         .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "STAGE_NOT_FOUND", "Pipeline stage not found"))
                 : stages.getFirst();
+        if (targetStage.isClosedWon() || targetStage.isClosedLost()) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_INITIAL_STAGE",
+                    "New opportunity cannot start in a closed stage"
+            );
+        }
 
         UUID ownerId = principal.userId();
         if (("ORG_ADMIN".equals(principal.role()) || "SALES_MANAGER".equals(principal.role()))
@@ -209,6 +216,10 @@ public class OpportunityService {
                     "LOST_REASON_REQUIRED",
                     "lost_reason is required when closing an opportunity as lost"
             );
+        }
+
+        if (!movingStage) {
+            return toResponse(opp, targetStage, accountService.getAccountNamesMap(), loadMemberNamesMap());
         }
 
         String previousCode = currentStage != null ? currentStage.getCode() : "UNKNOWN";

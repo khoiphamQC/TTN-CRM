@@ -57,11 +57,16 @@ import { cn } from "@/lib/utils";
 
 function formatMoney(value: number | null, currency = "USD") {
   if (value === null || value === undefined) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value);
+  const safeCurrency = /^[A-Za-z]{3}$/.test(currency) ? currency.toUpperCase() : "USD";
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: safeCurrency,
+      maximumFractionDigits: 2,
+    }).format(value);
+  } catch {
+    return `${value.toLocaleString("en-US")} ${safeCurrency}`;
+  }
 }
 
 function formatDateTime(iso: string) {
@@ -559,6 +564,7 @@ function OpportunityDetailDrawer({
   const createActivity = useCreateActivity();
   const createTask = useCreateTask();
   const updateTaskStatus = useUpdateTaskStatus();
+  const [drawerError, setDrawerError] = useState<string | null>(null);
 
   const activityForm = useForm<CreateActivityFormValues>({
     resolver: zodResolver(createActivitySchema),
@@ -654,17 +660,30 @@ function OpportunityDetailDrawer({
           {/* Tasks Section */}
           <section className="space-y-3">
             <h3 className="text-sm font-semibold text-[#0f172a]">Tasks ({tasks.length})</h3>
+            {drawerError && (
+              <div className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                <span>{drawerError}</span>
+                <button type="button" onClick={() => setDrawerError(null)} aria-label="Đóng lỗi">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
             <form
               onSubmit={taskForm.handleSubmit(async (values) => {
-                await createTask.mutateAsync({
-                  entityType: "OPPORTUNITY",
-                  entityId: opp.id,
-                  title: values.title,
-                  priority: values.priority,
-                  dueAt: values.dueDate ? new Date(`${values.dueDate}T17:00:00Z`).toISOString() : null,
-                  assigneeId: values.assigneeId || null,
-                });
-                taskForm.reset();
+                setDrawerError(null);
+                try {
+                  await createTask.mutateAsync({
+                    entityType: "OPPORTUNITY",
+                    entityId: opp.id,
+                    title: values.title,
+                    priority: values.priority,
+                    dueAt: values.dueDate ? new Date(`${values.dueDate}T23:59:59`).toISOString() : null,
+                    assigneeId: values.assigneeId || null,
+                  });
+                  taskForm.reset();
+                } catch (err) {
+                  setDrawerError(err instanceof ApiError ? err.message : "Không thể tạo Task");
+                }
               })}
               className="flex flex-col gap-2 rounded-lg border border-[#e2e8f0] p-3"
             >
@@ -677,6 +696,9 @@ function OpportunityDetailDrawer({
                   Thêm
                 </Button>
               </div>
+              {taskForm.formState.errors.title && (
+                <p className="text-xs text-red-600">{taskForm.formState.errors.title.message}</p>
+              )}
               <div className="flex flex-wrap gap-2">
                 <select
                   {...taskForm.register("priority")}
@@ -721,14 +743,21 @@ function OpportunityDetailDrawer({
                     >
                       <button
                         type="button"
-                        onClick={() =>
-                          updateTaskStatus.mutate({
-                            taskId: task.id,
-                            status: nextStatus,
-                            entityType: "OPPORTUNITY",
-                            entityId: opp.id,
-                          })
-                        }
+                        onClick={async () => {
+                          setDrawerError(null);
+                          try {
+                            await updateTaskStatus.mutateAsync({
+                              taskId: task.id,
+                              status: nextStatus,
+                              entityType: "OPPORTUNITY",
+                              entityId: opp.id,
+                            });
+                          } catch (err) {
+                            setDrawerError(
+                              err instanceof ApiError ? err.message : "Không thể cập nhật trạng thái Task"
+                            );
+                          }
+                        }}
                         className="mt-0.5 shrink-0 text-[#64748b] hover:text-[#4f46e5]"
                         aria-label={isDone ? "Đánh dấu chưa xong" : "Đánh dấu hoàn thành"}
                       >
@@ -765,14 +794,19 @@ function OpportunityDetailDrawer({
             <h3 className="text-sm font-semibold text-[#0f172a]">Activities Timeline ({activities.length})</h3>
             <form
               onSubmit={activityForm.handleSubmit(async (values) => {
-                await createActivity.mutateAsync({
-                  entityType: "OPPORTUNITY",
-                  entityId: opp.id,
-                  activityType: values.activityType,
-                  subject: values.subject,
-                  description: values.description,
-                });
-                activityForm.reset({ activityType: "NOTE", subject: "", description: "" });
+                setDrawerError(null);
+                try {
+                  await createActivity.mutateAsync({
+                    entityType: "OPPORTUNITY",
+                    entityId: opp.id,
+                    activityType: values.activityType,
+                    subject: values.subject,
+                    description: values.description,
+                  });
+                  activityForm.reset({ activityType: "NOTE", subject: "", description: "" });
+                } catch (err) {
+                  setDrawerError(err instanceof ApiError ? err.message : "Không thể lưu Activity");
+                }
               })}
               className="space-y-2 rounded-lg border border-[#e2e8f0] p-3"
             >
@@ -791,10 +825,16 @@ function OpportunityDetailDrawer({
                   Lưu
                 </Button>
               </div>
+              {activityForm.formState.errors.subject && (
+                <p className="text-xs text-red-600">{activityForm.formState.errors.subject.message}</p>
+              )}
               <Input
                 placeholder="Ghi chú chi tiết (tùy chọn)..."
                 {...activityForm.register("description")}
               />
+              {activityForm.formState.errors.description && (
+                <p className="text-xs text-red-600">{activityForm.formState.errors.description.message}</p>
+              )}
             </form>
 
             {actLoading ? (
@@ -907,13 +947,16 @@ function CreateOpportunityModal({
               <label htmlFor="opp-value" className="text-xs font-medium text-[#475569]">
                 Giá trị ước tính
               </label>
-              <Input id="opp-value" type="number" min="0" placeholder="50000" {...form.register("estimatedValue")} />
+              <Input id="opp-value" type="number" min="0" step="0.01" placeholder="50000" {...form.register("estimatedValue")} />
             </div>
             <div>
               <label htmlFor="opp-currency" className="text-xs font-medium text-[#475569]">
                 Tiền tệ
               </label>
               <Input id="opp-currency" maxLength={3} {...form.register("currency")} />
+              {form.formState.errors.currency && (
+                <p className="mt-1 text-xs text-red-600">{form.formState.errors.currency.message}</p>
+              )}
             </div>
           </div>
 

@@ -52,7 +52,16 @@ public class TaskService {
         Map<UUID, String> memberNames = loadMemberNames();
 
         List<TaskEntity> rawTasks;
-        if (entityType != null && !entityType.isBlank() && entityId != null) {
+        boolean hasEntityType = entityType != null && !entityType.isBlank();
+        boolean hasEntityId = entityId != null;
+        if (hasEntityType != hasEntityId) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_ENTITY_PAIR",
+                    "entityType and entityId must both be provided"
+            );
+        }
+        if (hasEntityType) {
             String normalizedType = normalizeEntityType(entityType);
             verifyEntityAccess(normalizedType, entityId);
             rawTasks = taskRepository.findAllByEntityTypeAndEntityIdOrderByCreatedAtDesc(normalizedType, entityId);
@@ -75,7 +84,16 @@ public class TaskService {
     public TaskResponse createTask(CreateTaskRequest request) {
         TenantPrincipal principal = requirePrincipal();
         String normalizedType = null;
-        if (request.entityType() != null && !request.entityType().isBlank() && request.entityId() != null) {
+        boolean hasEntityType = request.entityType() != null && !request.entityType().isBlank();
+        boolean hasEntityId = request.entityId() != null;
+        if (hasEntityType != hasEntityId) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_ENTITY_PAIR",
+                    "entityType and entityId must both be provided"
+            );
+        }
+        if (hasEntityType) {
             normalizedType = normalizeEntityType(request.entityType());
             verifyEntityAccess(normalizedType, request.entityId());
         }
