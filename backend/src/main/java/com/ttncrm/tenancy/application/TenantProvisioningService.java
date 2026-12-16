@@ -53,6 +53,19 @@ public class TenantProvisioningService {
         return new TenantInfo(tenant.getId(), tenant.getName(), tenant.getSlug());
     }
 
+    @Transactional
+    public void addMemberToTenant(UUID tenantId, UUID userId, Role role) {
+        if (membershipRepository.existsByTenantIdAndUserIdAndStatus(tenantId, userId, "ACTIVE")) {
+            throw new ApiException(HttpStatus.CONFLICT, "ALREADY_MEMBER", "User is already a member of this organization");
+        }
+        membershipRepository.save(new TenantMembershipEntity(
+                UUID.randomUUID(),
+                tenantId,
+                userId,
+                role
+        ));
+    }
+
     @Transactional(readOnly = true)
     public TenantInfo requireActiveTenant(UUID tenantId) {
         TenantEntity tenant = tenantRepository.findById(tenantId)

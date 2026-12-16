@@ -49,7 +49,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   {
     title: "Tổ chức",
     items: [
-      { label: "Thành viên & Invite", href: "/members", icon: Briefcase, upcoming: true },
+      { label: "Thành viên & Invite", href: "/members", icon: Briefcase },
     ],
   },
 ];

@@ -89,6 +89,92 @@ paths:
                 $ref: "#/components/schemas/AuthResponse"
         "401":
           description: Authentication required
+  /api/v1/members:
+    get:
+      summary: List active/inactive members in current Organization
+      tags: [Tenancy]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Member list
+  /api/v1/members/{membershipId}:
+    patch:
+      summary: Update member role or status (ORG_ADMIN only, enforces BR-TEN-02)
+      tags: [Tenancy]
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: membershipId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Member updated
+        "409":
+          description: Cannot demote or deactivate last active ORG_ADMIN
+  /api/v1/invitations:
+    get:
+      summary: List pending invitations (ORG_ADMIN only)
+      tags: [Tenancy]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Pending invitations
+    post:
+      summary: Create 7-day single-use invitation link (ORG_ADMIN only, BR-TEN-03)
+      tags: [Tenancy]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Invitation created with rawToken
+        "409":
+          description: User already an active member
+  /api/v1/invitations/{invitationId}:
+    delete:
+      summary: Revoke pending invitation (ORG_ADMIN only)
+      tags: [Tenancy]
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: invitationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Invitation revoked
+  /api/v1/invitations/preview:
+    get:
+      summary: Preview valid invitation details by token
+      tags: [Tenancy]
+      parameters:
+        - name: token
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Invitation preview
+        "409":
+          description: Invitation already used
+        "410":
+          description: Invitation expired
+  /api/v1/invitations/accept:
+    post:
+      summary: Accept invitation, create/verify user, and start authenticated session
+      tags: [Tenancy]
+      responses:
+        "200":
+          description: Joined organization and auth cookies set
 components:
   securitySchemes:
     cookieAuth:

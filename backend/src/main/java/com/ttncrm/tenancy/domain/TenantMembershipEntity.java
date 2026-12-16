@@ -67,4 +67,14 @@ public class TenantMembershipEntity {
     public String getStatus() {
         return status;
     }
+
+    public void updateRole(Role newRole) {
+        this.role = newRole;
+        this.updatedAt = Instant.now();
+    }
+
+    public void updateStatus(String newStatus) {
+        this.status = newStatus;
+        this.updatedAt = Instant.now();
+    }
 }
