@@ -175,6 +175,90 @@ paths:
       responses:
         "200":
           description: Joined organization and auth cookies set
+  /api/v1/leads:
+    get:
+      summary: List leads in scope (ORG_ADMIN/SALES_MANAGER all; SALES_REP own)
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Lead list
+        "403":
+          description: Forbidden for PRESALES and DELIVERY
+    post:
+      summary: Create a new lead
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Lead created
+  /api/v1/leads/{leadId}:
+    get:
+      summary: Get lead detail in scope
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Lead detail
+    patch:
+      summary: Update lead details or status (blocked if CONVERTED or DISQUALIFIED)
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Lead updated
+        "409":
+          description: Lead is read-only
+  /api/v1/leads/{leadId}/convert:
+    post:
+      summary: Atomically convert lead into Account, Contact, and Opportunity (BR-LEAD-03)
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Lead converted and audit log recorded
+        "409":
+          description: Lead already converted or disqualified
+  /api/v1/accounts:
+    get:
+      summary: List active accounts in current Organization
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Account list
+    post:
+      summary: Create account
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Account created
+  /api/v1/accounts/{accountId}:
+    get:
+      summary: Get account detail with contacts
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Account and contacts
+  /api/v1/accounts/{accountId}/contacts:
+    post:
+      summary: Add contact to account
+      tags: [CRM]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Contact added
 components:
   securitySchemes:
     cookieAuth:
