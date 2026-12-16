@@ -35,8 +35,8 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   {
     title: "CRM & Sales",
     items: [
-      { label: "Leads", href: "/leads", icon: Users, upcoming: true },
-      { label: "Accounts", href: "/accounts", icon: Building2, upcoming: true },
+      { label: "Leads", href: "/leads", icon: Users },
+      { label: "Accounts", href: "/accounts", icon: Building2 },
       { label: "Pipeline & Deals", href: "/pipeline", icon: Kanban, upcoming: true },
     ],
   },
