@@ -31,6 +31,15 @@ spring:
     password: ${TTNCRM_MIGRATOR_DB_PASSWORD:migrator_dev_only}
     locations: classpath:db/migration
 
+app:
+  jwt:
+    secret: ${TTNCRM_JWT_SECRET:dev-only-jwt-secret-change-in-production-minimum-32-chars}
+    access-ttl-seconds: 900
+    refresh-ttl-seconds: 604800
+  cookie:
+    secure: ${TTNCRM_COOKIE_SECURE:false}
+    same-site: Lax
+
 management:
   endpoints:
     web:

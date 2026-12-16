@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTNCRM — Enterprise MVP Wireframe (5 Screens)</title>
+  <style>
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-sidebar: #0f172a;
+      --bg-brand: #4f46e5;
+      --bg-brand-soft: #eef2ff;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --text-brand: #4f46e5;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success-bg: #ecfdf5; --success-fg: #047857;
+      --warning-bg: #fffbeb; --warning-fg: #d97706;
+      --danger-bg: #fff1f2; --danger-fg: #e11d48;
+      --info-bg: #f0f9ff; --info-fg: #0284c7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      display: flex;
+      min-height: 100vh;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--bg-sidebar);
+      color: #f8fafc;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex-shrink: 0;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .logo-box {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--bg-brand);
+      display: grid; place-items: center; font-weight: 800; font-size: 14px;
+    }
+    .org-pill {
+      margin-top: 8px; background: #1e293b; border-radius: 8px; padding: 8px 10px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+    }
+    .org-pill span:last-child { color: #94a3b8; font-size: 10px; font-weight: 600; }
+    .nav-group-title { font-size: 10px; font-weight: 700; color: #64748b; letter-spacing: .06em; margin-bottom: 6px; padding: 0 10px; }
+    .nav-btn {
+      width: 100%; border: 0; background: transparent; color: #cbd5e1;
+      text-align: left; padding: 8px 10px; border-radius: 7px; font-size: 13px; font-weight: 500;
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2px;
+    }
+    .nav-btn:hover { background: #1e293b; color: #fff; }
+    .nav-btn.active { background: var(--bg-brand); color: #fff; font-weight: 600; }
+    .nav-count { font-size: 11px; color: #94a3b8; font-weight: 600; }
+    .nav-btn.active .nav-count { color: #e0e7ff; }
+    .user-foot {
+      margin-top: auto; padding-top: 14px; border-top: 1px solid #1e293b;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 999px; background: #6366f1;
+      display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 56px; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+      padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .breadcrumb { font-size: 14px; font-weight: 600; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .search-mock {
+      width: 240px; height: 34px; border-radius: 8px; background: var(--bg-subtle);
+      padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--text-secondary);
+    }
+    .btn {
+      border: 1px solid transparent; border-radius: 8px; padding: 8px 14px; font-size: 13px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--bg-brand); color: #fff; }
+    .btn-secondary { background: var(--bg-surface); border-color: var(--border-strong); color: var(--text-primary); }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-fg); }
+    .content { padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; }
+    .wire-banner {
+      background: #eef2ff; border: 1px dashed #6366f1; border-radius: 10px;
+      padding: 10px 14px; font-size: 12px; color: #312e81;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .screen { display: none; flex-direction: column; gap: 20px; }
+    .screen.active { display: flex; }
+    /* Cards & Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; }
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    }
+    .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+    .kpi-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin: 8px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--text-secondary); }
+    .badge {
+      display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .b-won { background: var(--success-bg); color: var(--success-fg); }
+    .b-qual { background: var(--bg-brand-soft); color: var(--text-brand); }
+    .b-pend { background: var(--warning-bg); color: var(--warning-fg); }
+    .b-rej { background: var(--danger-bg); color: var(--danger-fg); }
+    .b-new { background: var(--info-bg); color: var(--info-fg); }
+    .b-neu { background: var(--bg-subtle); color: var(--text-secondary); }
+    /* Funnel */
+    .funnel-row { margin-bottom: 12px; }
+    .funnel-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .track { height: 8px; background: var(--bg-subtle); border-radius: 999px; overflow: hidden; }
+    .bar { height: 100%; border-radius: 999px; }
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; font-size: 11px; font-weight: 600; color: var(--text-secondary);
+      text-transform: uppercase; background: var(--bg-canvas); padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border-subtle); }
+    .link-act { color: var(--text-brand); font-weight: 600; cursor: pointer; background: none; border: 0; font-size: 12px; }
+    /* Kanban */
+    .kanban { display: grid; grid-template-columns: repeat(6, minmax(195px, 1fr)); gap: 12px; overflow-x: auto; }
+    .k-col { background: var(--bg-subtle); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-height: 460px; }
+    .k-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; padding: 2px 4px; }
+    .k-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px;
+      padding: 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+    }
+    .k-card:hover { border-color: #6366f1; }
+    /* Form / Split */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%; border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 8px 10px; font-size: 13px; background: #fff;
+    }
+    .stepper { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .step { padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--bg-subtle); color: var(--text-secondary); }
+    .step.done { background: var(--success-bg); color: var(--success-fg); }
+    .step.curr { background: var(--bg-brand); color: #fff; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand-row"><div class="logo-box">T</div>TTNCRM</div>
+      <div class="org-pill"><span>Alpha Software</span><span>ORG_ADMIN</span></div>
+    </div>
+
+    <div>
+      <div class="nav-group-title">OVERVIEW</div>
+      <button class="nav-btn active" onclick="showScreen('dashboard', 'Dashboard', '+ New Lead', this)">Dashboard</button>
+    </div>
+
+    <div>
+      <div class="nav-group-title">CRM &amp; SALES</div>
+      <button class="nav-btn" onclick="showScreen('leads', 'Leads', '+ New Lead', this)"><span>Leads</span><span class="nav-count">14</span></button>
+      <button class="nav-btn" onclick="showScreen('pipeline', 'Pipeline &amp; Deals', '+ New Deal', this)"><span>Pipeline &amp; Deals</span><span class="nav-count">18</span></button>
+      <button class="nav-btn" onclick="showScreen('detail', 'Opportunity &amp; Handover', 'Create Handover', this)"><span>Brief &amp; Handover</span><span class="nav-count">3</span></button>
+    </div>
+
+    <div>
+      <div class="nav-group-title">ADMINISTRATION</div>
+      <button class="nav-btn" onclick="showScreen('members', 'Members &amp; Invites', '+ Invite Member', this)">Members &amp; Invites</button>
+    </div>
+
+    <div class="user-foot">
+      <div class="avatar">NA</div>
+      <div>
+        <div style="font-size:12px;font-weight:600;">Nguyễn Văn A</div>
+        <div style="font-size:11px;color:#94a3b8;">admin@alpha.com</div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="breadcrumb" id="topbar-title">TTNCRM / Dashboard</div>
+      <div class="topbar-right">
+        <div class="search-mock"><span>Search leads, deals...</span><span>⌘K</span></div>
+        <button class="btn btn-primary" id="topbar-cta">+ New Lead</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="wire-banner">
+        <span><strong>Interactive Wireframe (MVP Phase 1):</strong> Bấm menu bên trái để xem đủ 5 màn hình sẽ code ở Slice 2–6. Có thể mở bằng trình duyệt hoặc import vào Penpot.</span>
+        <span class="badge b-qual">5 Screens Ready</span>
+      </div>
+
+      <!-- SCREEN 1: DASHBOARD -->
+      <section id="screen-dashboard" class="screen active">
+        <div class="grid-4">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;"><span class="kpi-label">Open Pipeline Value</span><span class="badge b-won">+14.2%</span></div>
+            <div class="kpi-val">$284,500</div>
+            <div class="kpi-sub">18 active deals across 4 stages</div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;"><span class="kpi-label">New Leads (30d)</span><span class="badge b-won">+8.0%</span></div>
+            <div class="kpi-val">42</div>
+            <div class="kpi-sub">14 awaiting qualification</div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;"><span class="kpi-label">Win Rate</span><span class="badge b-won">+4.1%</span></div>
+            <div class="kpi-val">38.5%</div>
+            <div class="kpi-sub">10 Closed Won vs 16 Closed Lost</div>
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;"><span class="kpi-label">Pending Handovers</span><span class="badge b-pend">Action</span></div>
+            <div class="kpi-val">3</div>
+            <div class="kpi-sub">2 awaiting Delivery acceptance</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div style="display:flex;flex-direction:column;gap:20px;">
+            <div class="card">
+              <h3>Sales Pipeline Breakdown (6 Default Stages)</h3>
+              <div class="funnel-row"><div class="funnel-head"><span>1. New (10%)</span><strong>$45,000 • 5 deals</strong></div><div class="track"><div class="bar" style="width:35%;background:#64748b;"></div></div></div>
+              <div class="funnel-row"><div class="funnel-head"><span>2. Discovery (25%)</span><strong>$72,500 • 4 deals</strong></div><div class="track"><div class="bar" style="width:52%;background:#0284c7;"></div></div></div>
+              <div class="funnel-row"><div class="funnel-head"><span>3. Proposal &amp; Estimation (50%)</span><strong>$98,000 • 5 deals</strong></div><div class="track"><div class="bar" style="width:74%;background:#4f46e5;"></div></div></div>
+              <div class="funnel-row"><div class="funnel-head"><span>4. Negotiation (75%)</span><strong>$69,000 • 4 deals</strong></div><div class="track"><div class="bar" style="width:48%;background:#d97706;"></div></div></div>
+              <div class="funnel-row" style="margin-bottom:0;"><div class="funnel-head"><span>5. Closed Won (100%)</span><strong>$142,000 • 6 deals</strong></div><div class="track"><div class="bar" style="width:92%;background:#059669;"></div></div></div>
+            </div>
+
+            <div class="card">
+              <h3>Recent Sales-to-Delivery Handovers</h3>
+              <table>
+                <thead><tr><th>Opportunity</th><th>Delivery Manager</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>FinTech Core Banking</strong></td><td>Trần Minh B</td><td><span class="badge b-pend">PENDING</span></td><td><button class="link-act" onclick="jumpTo('detail')">Review →</button></td></tr>
+                  <tr><td><strong>Retail POS Mobile App</strong></td><td>Lê Thị C</td><td><span class="badge b-qual">IN_REVIEW</span></td><td><button class="link-act" onclick="jumpTo('detail')">Open →</button></td></tr>
+                  <tr><td><strong>Logistics ERP</strong></td><td>Trần Minh B</td><td><span class="badge b-won">ACCEPTED</span></td><td><button class="link-act" onclick="jumpTo('detail')">View →</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>My Tasks &amp; Follow-ups</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="padding:10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>Review Requirement Brief</span><span class="badge b-rej">HIGH</span></div>
+                <div style="font-size:11px;color:#64748b;margin-top:4px;">Acme Web Portal • Due Today</div>
+              </div>
+              <div style="padding:10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>Send timeline to CTO</span><span class="badge b-neu">MEDIUM</span></div>
+                <div style="font-size:11px;color:#64748b;margin-top:4px;">FinTech Banking • Tomorrow</div>
+              </div>
+              <div style="padding:10px;border-radius:8px;background:#f8fafc;border:1px solid #e2e8f0;">
+                <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;"><span>Checklist Handover (3/4)</span><span class="badge b-rej">HIGH</span></div>
+                <div style="font-size:11px;color:#64748b;margin-top:4px;">Retail POS App • Dec 17</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: LEADS & CONVERT DRAWER -->
+      <section id="screen-leads" class="screen">
+        <div class="grid-2">
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+              <strong>All Leads (14)</strong>
+              <div style="display:flex;gap:6px;">
+                <span class="badge b-neu">All</span>
+                <span class="badge b-new">NEW</span>
+                <span class="badge b-qual">QUALIFIED</span>
+                <span class="badge b-won">CONVERTED</span>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th>Lead</th><th>Company</th><th>Source</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td><strong>John Doe</strong></td><td>Acme Corp</td><td>Website</td><td><span class="badge b-qual">QUALIFIED</span></td><td><button class="link-act">Convert →</button></td></tr>
+                <tr><td><strong>Sarah Chen</strong></td><td>Nova FinTech</td><td>Referral</td><td><span class="badge b-new">NEW</span></td><td><button class="link-act">Qualify</button></td></tr>
+                <tr><td><strong>Lê Hoàng Nam</strong></td><td>VinaLogistics</td><td>LinkedIn</td><td><span class="badge b-pend">CONTACTED</span></td><td><button class="link-act">Qualify</button></td></tr>
+                <tr><td><strong>David Kim</strong></td><td>K-Tech Studio</td><td>Inbound</td><td><span class="badge b-won">CONVERTED</span></td><td><button class="link-act" onclick="jumpTo('detail')">View Opp</button></td></tr>
+                <tr><td><strong>Alex Morgan</strong></td><td>CloudScale IO</td><td>Website</td><td><span class="badge b-rej">DISQUALIFIED</span></td><td style="color:#94a3b8;font-size:12px;">Read-only</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Convert Lead Drawer (BR-LEAD-03)</h3>
+            <p style="font-size:12px;color:#64748b;margin-bottom:14px;">Tạo đồng thời Account, Contact &amp; Opportunity (Stage NEW) trong 1 ACID transaction.</p>
+            <div class="field"><label>Account Name</label><input value="Acme Corp" readonly /></div>
+            <div class="field"><label>Primary Contact</label><input value="John Doe (cto@acme.io)" readonly /></div>
+            <div class="field"><label>Opportunity Title</label><input value="Acme Web Portal MVP" readonly /></div>
+            <div class="field"><label>Estimated Value (USD)</label><input value="45,000.00" readonly /></div>
+            <div style="display:flex;gap:10px;margin-top:14px;">
+              <button class="btn btn-secondary">Cancel</button>
+              <button class="btn btn-primary" onclick="jumpTo('pipeline')">Convert Lead →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: PIPELINE KANBAN -->
+      <section id="screen-pipeline" class="screen">
+        <div class="kanban">
+          <div class="k-col">
+            <div class="k-head"><span>1. NEW (10%)</span><span>2</span></div>
+            <div class="k-card" onclick="jumpTo('detail')">
+              <strong style="font-size:13px;">Acme Web Portal</strong>
+              <span style="font-size:12px;color:#64748b;">Acme Corp</span>
+              <strong style="font-size:13px;color:#4f46e5;">$45,000</strong>
+              <span class="badge b-neu">Owner: Sales Rep 1</span>
+            </div>
+          </div>
+          <div class="k-col">
+            <div class="k-head"><span>2. DISCOVERY (25%)</span><span>1</span></div>
+            <div class="k-card" onclick="jumpTo('detail')">
+              <strong style="font-size:13px;">CloudScale Migration</strong>
+              <span style="font-size:12px;color:#64748b;">CloudScale IO</span>
+              <strong style="font-size:13px;color:#4f46e5;">$32,000</strong>
+              <span class="badge b-qual">Presales: Minh T</span>
+            </div>
+          </div>
+          <div class="k-col">
+            <div class="k-head"><span>3. PROPOSAL (50%)</span><span>1</span></div>
+            <div class="k-card" onclick="jumpTo('detail')">
+              <strong style="font-size:13px;">Nova Wallet v2</strong>
+              <span style="font-size:12px;color:#64748b;">Nova FinTech</span>
+              <strong style="font-size:13px;color:#4f46e5;">$78,000</strong>
+              <span class="badge b-qual">Brief Ready</span>
+            </div>
+          </div>
+          <div class="k-col">
+            <div class="k-head"><span>4. NEGOTIATION (75%)</span><span>1</span></div>
+            <div class="k-card" onclick="jumpTo('detail')">
+              <strong style="font-size:13px;">MedCare Telehealth</strong>
+              <span style="font-size:12px;color:#64748b;">MedCare VN</span>
+              <strong style="font-size:13px;color:#4f46e5;">$69,000</strong>
+              <span class="badge b-pend">Close: Dec 28</span>
+            </div>
+          </div>
+          <div class="k-col">
+            <div class="k-head"><span>5. CLOSED WON</span><span>1</span></div>
+            <div class="k-card" onclick="jumpTo('detail')">
+              <strong style="font-size:13px;">FinTech Core Banking</strong>
+              <span style="font-size:12px;color:#64748b;">VietBank Tech</span>
+              <strong style="font-size:13px;color:#059669;">$120,000</strong>
+              <span class="badge b-won">Handover: PENDING</span>
+            </div>
+          </div>
+          <div class="k-col">
+            <div class="k-head"><span>6. CLOSED LOST</span><span>1</span></div>
+            <div class="k-card">
+              <strong style="font-size:13px;">Legacy CRM Port</strong>
+              <span style="font-size:12px;color:#64748b;">OldCorp</span>
+              <strong style="font-size:13px;color:#64748b;">$18,000</strong>
+              <span class="badge b-rej">Lost: Budget cut</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: OPPORTUNITY DETAIL + BRIEF + HANDOVER -->
+      <section id="screen-detail" class="screen">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:18px;font-weight:700;">FinTech Core Banking Portal — $120,000 USD</h2>
+              <p style="font-size:12px;color:#64748b;">Account: VietBank Tech • Owner: Sales Rep 1 • Presales: Minh T</p>
+            </div>
+            <span class="badge b-won">CLOSED_WON</span>
+          </div>
+          <div class="stepper">
+            <span class="step done">1. New</span>
+            <span class="step done">2. Discovery</span>
+            <span class="step done">3. Proposal &amp; Est.</span>
+            <span class="step done">4. Negotiation</span>
+            <span class="step curr">5. Closed Won → Handover</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>IT Outsourcing: Requirement Brief &amp; Delivery Handover (BR-OUT-01 / 02 / 03)</h3>
+            <div class="field"><label>Project Type &amp; Tech Stack</label><input value="WEB + MOBILE | Java 21 Spring Boot, Next.js, PostgreSQL" readonly /></div>
+            <div class="field"><label>Requirement Brief Summary (Bắt buộc trước Handover)</label><textarea rows="2" readonly>Xây dựng cổng ngân hàng lõi đa chi nhánh, tích hợp eKYC và báo cáo giao dịch real-time.</textarea></div>
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong style="font-size:14px;">Delivery Handover Checklist (Assigned: Trần Minh B)</strong>
+                <span class="badge b-pend">PENDING</span>
+              </div>
+              <div style="font-size:13px;display:flex;flex-direction:column;gap:6px;margin-bottom:14px;">
+                <label><input type="checkbox" checked /> Đã chốt Requirement Brief &amp; Scope</label>
+                <label><input type="checkbox" checked /> Đã bàn giao đầu mối kỹ thuật phía khách hàng</label>
+                <label><input type="checkbox" /> Xác nhận timeline Kickoff Sprint 1</label>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button class="btn btn-success">Accept Handover (Delivery)</button>
+                <button class="btn btn-danger">Reject (Require Notes)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Activity Timeline &amp; Notes</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:12px;">
+              <div style="padding:10px;background:#f8fafc;border-radius:8px;">
+                <strong>[MEETING] Kickoff Alignment Call</strong>
+                <div style="color:#64748b;margin-top:3px;">Presales Minh T &amp; CTO khách hàng đã duyệt kiến trúc.</div>
+              </div>
+              <div style="padding:10px;background:#f8fafc;border-radius:8px;">
+                <strong>[NOTE] Cam kết SLA</strong>
+                <div style="color:#64748b;margin-top:3px;">Hỗ trợ UAT 2 tuần trước go-live.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: MEMBERS & INVITES -->
+      <section id="screen-members" class="screen">
+        <div class="grid-2">
+          <div class="card" style="padding:0;overflow:hidden;">
+            <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;"><strong>Organization Members (5 Fixed Roles)</strong></div>
+            <table>
+              <thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Nguyễn Văn A</strong></td><td>admin@alpha.com</td><td><span class="badge b-qual">ORG_ADMIN</span></td><td><span class="badge b-won">ACTIVE</span></td></tr>
+                <tr><td><strong>Lê Thu Hà</strong></td><td>manager@alpha.com</td><td><span class="badge b-neu">SALES_MANAGER</span></td><td><span class="badge b-won">ACTIVE</span></td></tr>
+                <tr><td><strong>Phạm Quốc Bảo</strong></td><td>sales1@alpha.com</td><td><span class="badge b-new">SALES_REP</span></td><td><span class="badge b-won">ACTIVE</span></td></tr>
+                <tr><td><strong>Nguyễn Minh T</strong></td><td>presales@alpha.com</td><td><span class="badge b-pend">PRESALES</span></td><td><span class="badge b-won">ACTIVE</span></td></tr>
+                <tr><td><strong>Trần Minh B</strong></td><td>delivery@alpha.com</td><td><span class="badge b-won">DELIVERY</span></td><td><span class="badge b-won">ACTIVE</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Create Invite Link (BR-TEN-03)</h3>
+            <p style="font-size:12px;color:#64748b;margin-bottom:12px;">Link mời có hiệu lực 7 ngày, dùng 1 lần (MVP copy link nội bộ, chưa cần SMTP).</p>
+            <div class="field"><label>Email thành viên</label><input value="sales2@alpha.com" /></div>
+            <div class="field"><label>Role</label><select><option>SALES_REP</option><option>SALES_MANAGER</option><option>PRESALES</option><option>DELIVERY</option><option>ORG_ADMIN</option></select></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;">Tạo Invite Link</button>
+            <div style="margin-top:12px;padding:10px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px;font-size:11px;word-break:break-all;">
+              https://ttncrm.local/invite?token=inv_9f8a7b6c...
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function showScreen(id, title, cta, btnEl) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+      document.getElementById('topbar-title').textContent = 'TTNCRM / ' + title;
+      document.getElementById('topbar-cta').textContent = cta;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+    }
+    function jumpTo(id) {
+      const btn = document.querySelector(`.nav-btn[onclick*="'${id}'"]`);
+      if (btn) btn.click();
+    }
+  </script>
+</body>
+</html>

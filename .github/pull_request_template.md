@@ -15,3 +15,4 @@
 - [ ] Backend: `./mvnw test` pass
 - [ ] Frontend: `npx tsc --noEmit && npm run lint && npm run build` pass
 - [ ] Cross-tenant / RBAC tests pass (nếu liên quan)
+

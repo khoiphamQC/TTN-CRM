@@ -2,6 +2,14 @@
 .env
 .env.local
 .env.*.local
+*.pem
+*.key
+*.p12
+*.dump
+
+# Local AI Agent Skills (keep repo clean)
+.agents/
+skills-lock.json
 
 # Java / Maven
 backend/target/
