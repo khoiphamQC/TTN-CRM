@@ -111,4 +111,80 @@ public class OpportunityEntity {
     public BigDecimal getEstimatedValue() {
         return estimatedValue;
     }
+
+    public UUID getPrimaryContactId() {
+        return primaryContactId;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public LocalDate getExpectedCloseDate() {
+        return expectedCloseDate;
+    }
+
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public UUID getPresalesId() {
+        return presalesId;
+    }
+
+    public String getLostReason() {
+        return lostReason;
+    }
+
+    public Instant getClosedAt() {
+        return closedAt;
+    }
+
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void updateDetails(
+            String title,
+            BigDecimal estimatedValue,
+            String currency,
+            LocalDate expectedCloseDate
+    ) {
+        if (title != null && !title.isBlank()) {
+            this.title = title;
+        }
+        if (estimatedValue != null) {
+            this.estimatedValue = estimatedValue;
+        }
+        if (currency != null && !currency.isBlank()) {
+            this.currency = currency;
+        }
+        this.expectedCloseDate = expectedCloseDate;
+        this.updatedAt = Instant.now();
+    }
+
+    public void changeStage(UUID nextStageId, boolean closedWon, boolean closedLost, String lostReason) {
+        this.stageId = nextStageId;
+        if (closedWon || closedLost) {
+            this.closedAt = Instant.now();
+            this.lostReason = closedLost ? lostReason : null;
+        } else {
+            this.closedAt = null;
+            this.lostReason = null;
+        }
+        this.updatedAt = Instant.now();
+    }
+
+    public void assignPresales(UUID presalesId) {
+        this.presalesId = presalesId;
+        this.updatedAt = Instant.now();
+    }
 }

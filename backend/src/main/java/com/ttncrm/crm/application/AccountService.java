@@ -98,6 +98,25 @@ public class AccountService {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
+    @Transactional(readOnly = true)
+    public boolean existsActiveAccount(UUID accountId) {
+        UUID tenantId = TenantContext.requireTenantId();
+        return accountRepository.findByIdAndTenantIdAndDeletedAtIsNull(accountId, tenantId).isPresent();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean existsActiveContactForAccount(UUID contactId, UUID accountId) {
+        return contactRepository.findAllByAccountIdAndDeletedAtIsNullOrderByPrimaryDescCreatedAtAsc(accountId)
+                .stream()
+                .anyMatch(c -> c.getId().equals(contactId));
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Map<UUID, String> getAccountNamesMap() {
+        return accountRepository.findAllByDeletedAtIsNullOrderByCreatedAtDesc().stream()
+                .collect(java.util.stream.Collectors.toMap(AccountEntity::getId, AccountEntity::getName));
+    }
+
     private static AccountResponse toAccountResponse(AccountEntity a) {
         return new AccountResponse(
                 a.getId(),
