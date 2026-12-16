@@ -14,16 +14,11 @@ import com.ttncrm.sales.application.PipelineStageSeedService;
 import com.ttncrm.shared.exception.ApiException;
 import com.ttncrm.shared.security.JwtProperties;
 import com.ttncrm.shared.security.JwtService;
+import com.ttncrm.shared.security.TokenUtil;
 import com.ttncrm.shared.tenancy.TenantContext;
 import com.ttncrm.tenancy.application.TenantProvisioningService;
 import com.ttncrm.tenancy.domain.Role;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Locale;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -35,8 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     public record AuthSessionResult(AuthResponse response, String accessToken, String refreshToken) {}
-
-    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
@@ -115,7 +108,7 @@ public class AuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN", "Refresh token is missing");
         }
 
-        RefreshTokenEntity tokenEntity = refreshTokenRepository.findByTokenHash(sha256Hex(rawRefreshToken))
+        RefreshTokenEntity tokenEntity = refreshTokenRepository.findByTokenHash(TokenUtil.sha256Hex(rawRefreshToken))
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_REFRESH_TOKEN", "Invalid refresh token"));
 
         Instant now = Instant.now();
@@ -144,7 +137,7 @@ public class AuthService {
         if (rawRefreshToken == null || rawRefreshToken.isBlank()) {
             return;
         }
-        refreshTokenRepository.findByTokenHash(sha256Hex(rawRefreshToken))
+        refreshTokenRepository.findByTokenHash(TokenUtil.sha256Hex(rawRefreshToken))
                 .ifPresent(token -> token.revoke(Instant.now()));
     }
 
@@ -162,14 +155,18 @@ public class AuthService {
         );
     }
 
+    public AuthSessionResult issueSessionForUser(UserEntity user, TenantSummary tenant, String role) {
+        return issueSession(user, tenant, role);
+    }
+
     private AuthSessionResult issueSession(UserEntity user, TenantSummary tenant, String role) {
         String accessToken = jwtService.issueAccessToken(user.getId(), tenant.id(), role);
-        String rawRefreshToken = generateOpaqueToken();
+        String rawRefreshToken = TokenUtil.generateOpaqueToken();
         refreshTokenRepository.save(new RefreshTokenEntity(
                 UUID.randomUUID(),
                 user.getId(),
                 tenant.id(),
-                sha256Hex(rawRefreshToken),
+                TokenUtil.sha256Hex(rawRefreshToken),
                 Instant.now().plusSeconds(jwtProperties.refreshTtlSeconds())
         ));
 
@@ -179,20 +176,5 @@ public class AuthService {
                 role
         );
         return new AuthSessionResult(response, accessToken, rawRefreshToken);
-    }
-
-    private static String generateOpaqueToken() {
-        byte[] bytes = new byte[32];
-        SECURE_RANDOM.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    private static String sha256Hex(String value) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 unavailable", ex);
-        }
     }
 }

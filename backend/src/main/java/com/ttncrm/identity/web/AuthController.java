@@ -5,15 +5,11 @@ import com.ttncrm.identity.web.AuthDtos.AuthResponse;
 import com.ttncrm.identity.web.AuthDtos.LoginRequest;
 import com.ttncrm.identity.web.AuthDtos.SignupRequest;
 import com.ttncrm.shared.exception.ApiException;
-import com.ttncrm.shared.security.CookieProperties;
 import com.ttncrm.shared.security.JwtAuthenticationFilter;
-import com.ttncrm.shared.security.JwtProperties;
 import com.ttncrm.shared.tenancy.TenantContext;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,17 +23,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
-    private final JwtProperties jwtProperties;
-    private final CookieProperties cookieProperties;
+    private final AuthCookieWriter cookieWriter;
 
-    public AuthController(
-            AuthService authService,
-            JwtProperties jwtProperties,
-            CookieProperties cookieProperties
-    ) {
+    public AuthController(AuthService authService, AuthCookieWriter cookieWriter) {
         this.authService = authService;
-        this.jwtProperties = jwtProperties;
-        this.cookieProperties = cookieProperties;
+        this.cookieWriter = cookieWriter;
     }
 
     @PostMapping("/signup")
@@ -46,7 +36,7 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var session = authService.signup(request);
-        writeAuthCookies(response, session.accessToken(), session.refreshToken());
+        cookieWriter.writeAuthCookies(response, session.accessToken(), session.refreshToken());
         return ResponseEntity.status(HttpStatus.CREATED).body(session.response());
     }
 
@@ -56,7 +46,7 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var session = authService.login(request);
-        writeAuthCookies(response, session.accessToken(), session.refreshToken());
+        cookieWriter.writeAuthCookies(response, session.accessToken(), session.refreshToken());
         return ResponseEntity.ok(session.response());
     }
 
@@ -66,7 +56,7 @@ public class AuthController {
             HttpServletResponse response
     ) {
         var session = authService.refresh(refreshToken);
-        writeAuthCookies(response, session.accessToken(), session.refreshToken());
+        cookieWriter.writeAuthCookies(response, session.accessToken(), session.refreshToken());
         return ResponseEntity.ok(session.response());
     }
 
@@ -76,7 +66,7 @@ public class AuthController {
             HttpServletResponse response
     ) {
         authService.logout(refreshToken);
-        clearAuthCookies(response);
+        cookieWriter.clearAuthCookies(response);
         return ResponseEntity.noContent().build();
     }
 
@@ -85,33 +75,5 @@ public class AuthController {
         var principal = TenantContext.get()
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required"));
         return ResponseEntity.ok(authService.me(principal));
-    }
-
-    private void writeAuthCookies(HttpServletResponse response, String accessToken, String refreshToken) {
-        response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(
-                JwtAuthenticationFilter.ACCESS_COOKIE_NAME,
-                accessToken,
-                jwtProperties.accessTtlSeconds()
-        ).toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(
-                JwtAuthenticationFilter.REFRESH_COOKIE_NAME,
-                refreshToken,
-                jwtProperties.refreshTtlSeconds()
-        ).toString());
-    }
-
-    private void clearAuthCookies(HttpServletResponse response) {
-        response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(JwtAuthenticationFilter.ACCESS_COOKIE_NAME, "", 0).toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(JwtAuthenticationFilter.REFRESH_COOKIE_NAME, "", 0).toString());
-    }
-
-    private ResponseCookie buildCookie(String name, String value, long maxAgeSeconds) {
-        return ResponseCookie.from(name, value)
-                .httpOnly(true)
-                .secure(cookieProperties.secure())
-                .sameSite(cookieProperties.sameSite())
-                .path("/")
-                .maxAge(maxAgeSeconds)
-                .build();
     }
 }
