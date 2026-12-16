@@ -259,6 +259,128 @@ paths:
       responses:
         "201":
           description: Contact added
+  /api/v1/pipeline-stages:
+    get:
+      summary: List pipeline stages ordered by position
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of pipeline stages
+  /api/v1/opportunities:
+    get:
+      summary: List opportunities within caller role scope
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of opportunities
+    post:
+      summary: Create a new opportunity
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Opportunity created
+  /api/v1/opportunities/{opportunityId}:
+    get:
+      summary: Get opportunity details
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Opportunity details
+    put:
+      summary: Update opportunity details
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Opportunity updated
+  /api/v1/opportunities/{opportunityId}/stage:
+    patch:
+      summary: Change opportunity stage (enforces BR-OPP-02 and BR-OPP-03)
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Stage updated
+  /api/v1/opportunities/{opportunityId}/presales:
+    patch:
+      summary: Assign active PRESALES member to opportunity
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Presales assigned
+  /api/v1/activities:
+    get:
+      summary: List activities for an entity
+      tags: [Activities]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of activities
+    post:
+      summary: Create an activity
+      tags: [Activities]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Activity created
+  /api/v1/tasks:
+    get:
+      summary: List tasks
+      tags: [Activities]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of tasks
+    post:
+      summary: Create a task
+      tags: [Activities]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Task created
+  /api/v1/tasks/{taskId}/status:
+    patch:
+      summary: Update task status (TODO / IN_PROGRESS / DONE)
+      tags: [Activities]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Task status updated
+  /api/v1/notifications:
+    get:
+      summary: List current user notifications
+      tags: [Notifications]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of notifications
+  /api/v1/notifications/{notificationId}/read:
+    patch:
+      summary: Mark a notification as read
+      tags: [Notifications]
+      security:
+        - cookieAuth: []
+      responses:
+        "204":
+          description: Marked as read
 components:
   securitySchemes:
     cookieAuth:

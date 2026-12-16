@@ -72,4 +72,24 @@ public class PipelineStageEntity {
     public String getCode() {
         return code;
     }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getPosition() {
+        return position;
+    }
+
+    public int getProbability() {
+        return probability;
+    }
+
+    public boolean isClosedWon() {
+        return closedWon;
+    }
+
+    public boolean isClosedLost() {
+        return closedLost;
+    }
 }
