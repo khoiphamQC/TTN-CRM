@@ -138,4 +138,11 @@ public class RequirementBriefService {
         return TenantContext.get()
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required"));
     }
+
+    @Transactional(readOnly = true)
+    public void verifyExistsForTenant(UUID briefId) {
+        UUID tenantId = requirePrincipal().tenantId();
+        briefRepository.findByIdAndTenantId(briefId, tenantId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "BRIEF_NOT_FOUND", "Không tìm thấy Requirement Brief"));
+    }
 }

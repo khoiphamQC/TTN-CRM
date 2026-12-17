@@ -286,4 +286,11 @@ public class QuotationService {
         return TenantContext.get()
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required"));
     }
+
+    @Transactional(readOnly = true)
+    public void verifyExistsForTenant(UUID quotationId) {
+        UUID tenantId = requirePrincipal().tenantId();
+        quotationRepository.findByIdAndTenantId(quotationId, tenantId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QUOTATION_NOT_FOUND", "Không tìm thấy Quotation"));
+    }
 }

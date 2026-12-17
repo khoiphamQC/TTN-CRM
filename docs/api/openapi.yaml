@@ -540,6 +540,41 @@ paths:
       responses:
         "200":
           description: Milestone status updated
+  /api/v1/attachments:
+    get:
+      summary: List attachments for Requirement Brief, Quotation, or Contract
+      tags: [Attachments]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of file attachments
+    post:
+      summary: Upload file attachment to S3/MinIO under tenant-isolated path
+      tags: [Attachments]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: File uploaded
+  /api/v1/attachments/{attachmentId}/download:
+    get:
+      summary: Download file attachment (verified against caller tenant_id)
+      tags: [Attachments]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Binary file stream
+  /api/v1/attachments/{attachmentId}:
+    delete:
+      summary: Delete file attachment from S3/MinIO and database
+      tags: [Attachments]
+      security:
+        - cookieAuth: []
+      responses:
+        "204":
+          description: Attachment deleted
 components:
   securitySchemes:
     cookieAuth:

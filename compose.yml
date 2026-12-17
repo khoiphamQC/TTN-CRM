@@ -19,6 +19,20 @@ services:
       timeout: 5s
       retries: 10
 
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    container_name: ttncrm-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-ttncrm_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio_dev_only}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - ttncrm_minio:/data
+
   backend:
     build:
       context: ./backend
@@ -28,6 +42,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      minio:
+        condition: service_started
     environment:
       SERVER_PORT: 8080
       TTNCRM_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ttncrm}
@@ -37,6 +53,12 @@ services:
       TTNCRM_MIGRATOR_DB_PASSWORD: ${TTNCRM_MIGRATOR_DB_PASSWORD:-migrator_dev_only}
       TTNCRM_JWT_SECRET: ${TTNCRM_JWT_SECRET:-dev-only-jwt-secret-change-in-production-minimum-32-chars}
       TTNCRM_COOKIE_SECURE: ${TTNCRM_COOKIE_SECURE:-false}
+      TTNCRM_STORAGE_ENABLED: ${TTNCRM_STORAGE_ENABLED:-true}
+      TTNCRM_STORAGE_ENDPOINT: ${TTNCRM_STORAGE_ENDPOINT:-http://minio:9000}
+      TTNCRM_STORAGE_BUCKET: ${TTNCRM_STORAGE_BUCKET:-ttncrm-attachments}
+      TTNCRM_STORAGE_REGION: ${TTNCRM_STORAGE_REGION:-us-east-1}
+      TTNCRM_STORAGE_ACCESS_KEY: ${MINIO_ROOT_USER:-ttncrm_minio}
+      TTNCRM_STORAGE_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minio_dev_only}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
     healthcheck:
@@ -63,3 +85,4 @@ services:
 
 volumes:
   ttncrm_pgdata:
+  ttncrm_minio:
