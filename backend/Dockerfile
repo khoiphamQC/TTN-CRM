@@ -7,10 +7,8 @@ COPY .mvn .mvn
 RUN chmod +x mvnw
 
 COPY pom.xml .
-RUN ./mvnw dependency:go-offline -B
-
 COPY src ./src
-RUN ./mvnw package -DskipTests -B
+RUN --mount=type=cache,target=/root/.m2 ./mvnw package -DskipTests -B
 
 FROM docker.io/library/eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
