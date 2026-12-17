@@ -1,0 +1,14 @@
+{
+  "name": "ttncrm-tests",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:e2e": "playwright test specs/e2e",
+    "test:features": "playwright test specs/features",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
