@@ -453,6 +453,93 @@ paths:
       responses:
         "200":
           description: Dashboard KPI summary
+  /api/v1/opportunities/{opportunityId}/estimations:
+    get:
+      summary: List resource estimations for an opportunity
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of estimations
+    post:
+      summary: Create resource estimation (auto-calculates totalManDays and totalCost)
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Estimation created
+  /api/v1/opportunities/{opportunityId}/quotations:
+    get:
+      summary: List quotation versions for an opportunity
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of quotations
+    post:
+      summary: Create a new quotation version (optionally from estimationId)
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Quotation created
+  /api/v1/quotations/{quotationId}:
+    put:
+      summary: Update a DRAFT quotation
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Quotation updated
+  /api/v1/quotations/{quotationId}/status:
+    patch:
+      summary: Transition quotation status (DRAFT -> SENT -> APPROVED / REJECTED)
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Quotation status updated
+  /api/v1/contracts:
+    get:
+      summary: List contracts within caller scope
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of contracts
+    post:
+      summary: Create contract for CLOSED_WON opportunity with milestones
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Contract created
+  /api/v1/contracts/{contractId}/status:
+    patch:
+      summary: Transition contract status (DRAFT -> ACTIVE -> COMPLETED)
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Contract status updated
+  /api/v1/contracts/{contractId}/milestones/{milestoneId}/status:
+    patch:
+      summary: Update contract milestone status (PLANNED -> INVOICED -> PAID)
+      tags: [Commercial]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Milestone status updated
 components:
   securitySchemes:
     cookieAuth:
