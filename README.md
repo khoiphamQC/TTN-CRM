@@ -86,11 +86,22 @@ flowchart LR
 
 ---
 
-## Chạy nhanh trên máy local
+## Chạy nhanh bằng Docker / Podman (1 lệnh)
+
+```bash
+# Khởi chạy toàn bộ PostgreSQL 16 + Backend (:8080) + Frontend (:3000)
+podman compose up -d --build
+# (hoặc: docker compose up -d --build)
+```
+
+Mở ứng dụng tại **http://localhost:3000** và tài liệu API tại **http://localhost:8080/swagger-ui.html**.
+
+<details>
+<summary>Chạy từng service ở chế độ Dev (PostgreSQL container + Maven + Next dev)</summary>
 
 ### 1. Database (PostgreSQL 16)
 ```bash
-podman compose up -d
+podman compose up -d postgres
 ```
 
 ### 2. Backend (Spring Boot — `:8080`)
@@ -98,23 +109,12 @@ podman compose up -d
 cd backend && ./mvnw spring-boot:run
 ```
 
-<details>
-<summary>Chạy Backend bằng container JDK 21 (nếu máy chỉ cài JRE)</summary>
-
-```bash
-podman run --rm --network host \
-  -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" \
-  -w /app docker.io/library/eclipse-temurin:21-jdk ./mvnw spring-boot:run
-```
-
-</details>
-
 ### 3. Frontend (Next.js — `:3000`)
 ```bash
 cd frontend && npm install && npm run dev
 ```
 
-Mở ứng dụng tại **http://localhost:3000** và tài liệu API tại **http://localhost:8080/swagger-ui.html**.
+</details>
 
 ---
 
