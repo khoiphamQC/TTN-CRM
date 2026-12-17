@@ -1,50 +1,256 @@
 Test case ID,Module,Test case description,Prerequisites,Test steps,Test data,Expected Result,Actual Result,Status,Created By,Date of creation,Executed By,Date of execution
-TC001,1. Tenancy & Auth,Kiểm tra đăng ký Organization mới thành công và tự động seed 6 pipeline stages mặc định,1. Người dùng chưa có tài khoản,"1. Mở trang Đăng ký\n2. Nhập họ tên, email, mật khẩu và tên Organization\n3. Nhấn Đăng ký",Họ tên: Nguyễn Văn A\nEmail: admin@alpha.com\nMật khẩu: StrongPass123!\nOrg: Alpha Software,1. Tài khoản và Organization Alpha Software được tạo\n2. Người dùng được gán role ORG_ADMIN\n3. Tự động tạo sẵn 6 pipeline stages mặc định\n4. Chuyển hướng về trang Dashboard,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC002,1. Tenancy & Auth,Kiểm tra Đăng nhập thất bại khi sai mật khẩu và không lộ thông tin nhạy cảm,1. Tài khoản đã tồn tại trong Alpha Software,1. Mở trang Đăng nhập\n2. Nhập email đúng và mật khẩu sai\n3. Nhấn Đăng nhập,Email: admin@alpha.com\nMật khẩu: WrongPassword,1. Hệ thống trả về HTTP 401\n2. Hiển thị thông báo chung 'Email hoặc mật khẩu không đúng'\n3. Không thiết lập auth cookie,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC003,1. Tenancy & Auth,Kiểm tra ORG_ADMIN mời thành viên và người được mời tham gia đúng role,1. Đã đăng nhập bằng tài khoản ORG_ADMIN của Alpha Software,1. Vào mục Thành viên Organization\n2. Nhấn Mời thành viên\n3. Nhập email và chọn role SALES_REP\n4. Sao chép link mời và mở bằng tab ẩn danh\n5. Hoàn tất đăng ký,Email: sales1@alpha.com\nRole: SALES_REP,1. Link mời được tạo với thời hạn 7 ngày\n2. Người được mời gia nhập Alpha Software với role SALES_REP\n3. Invite token chỉ dùng được 1 lần và vô hiệu sau khi dùng,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC004,1. Tenancy & Auth,Kiểm tra không thể vô hiệu hóa hoặc hạ quyền ORG_ADMIN cuối cùng (BR-TEN-02),1. Alpha Software chỉ còn 1 ORG_ADMIN đang hoạt động,1. Vào mục Thành viên Organization\n2. Thử đổi role của ORG_ADMIN cuối cùng sang SALES_MANAGER hoặc vô hiệu hóa tài khoản,Tài khoản: admin@alpha.com,1. Thao tác bị chặn (HTTP 400/409)\n2. Hiển thị thông báo yêu cầu phải có ít nhất một ORG_ADMIN đang hoạt động,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC005,1. Tenancy & Auth,Kiểm tra không thể mời email đã là thành viên đang hoạt động trong Organization (BR-TEN-03),1. Đã đăng nhập bằng ORG_ADMIN của Alpha Software\n2. Email sales1@alpha.com đã là thành viên ACTIVE trong Alpha Software,1. Vào trang Thành viên & Invite\n2. Nhập email sales1@alpha.com và chọn role PRESALES\n3. Nhấn Gửi lời mời,Email: sales1@alpha.com\nRole: PRESALES,1. Hệ thống chặn thao tác với HTTP 409 Conflict (MEMBER_ALREADY_EXISTS)\n2. Hiển thị thông báo thành viên đã tồn tại trong Organization,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
-TC006,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant khi đọc: Tenant A không xem được dữ liệu Tenant B (API & RLS),1. Tồn tại Tenant A (Alpha) và Tenant B (Beta)\n2. Tenant B có Lead mã L-BETA-1,1. Đăng nhập với tài khoản ORG_ADMIN của Tenant A\n2. Gọi GET /api/v1/leads/L-BETA-1\n3. Gọi GET /api/v1/leads,Token: Tenant A\nID mục tiêu: L-BETA-1,1. GET theo ID trả về 404 hoặc 403\n2. API danh sách chỉ trả về Lead của Tenant A\n3. Không rò rỉ bất kỳ dòng dữ liệu nào của Tenant B,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC007,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant khi ghi: Bỏ qua hoặc chặn tenant_id do client gửi lên,1. Đã đăng nhập bằng SALES_REP của Tenant A,1. Gửi POST /api/v1/leads kèm tenant_id của Tenant B trong JSON body\n2. Gửi PUT /api/v1/opportunities/{opp_B_id} bằng token Tenant A,"Body: {fullName: 'Test', tenantId: '<TENANT_B_ID>'}",1. Lead tạo mới thuộc về Tenant A (không bao giờ là Tenant B) hoặc bị từ chối\n2. Dữ liệu của Tenant B không bị thay đổi,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC008,2. Security & RLS,Kiểm tra PostgreSQL RLS Fail-Closed: Truy vấn thiếu app.current_tenant_id phải trả về 0 dòng,1. PostgreSQL đã chạy migration V5 bật RLS\n2. Bảng leads đang có dữ liệu,1. Kết nối PostgreSQL bằng user ttncrm_app\n2. Chạy SELECT * FROM leads mà không thiết lập app.current_tenant_id,DB Role: ttncrm_app,1. Câu SELECT trả về 0 dòng (fail-closed)\n2. Câu INSERT khi thiếu app.current_tenant_id bị chặn bởi RLS WITH CHECK,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC009,2. Security & RLS,Kiểm tra tái sử dụng Connection Pool (HikariCP) không làm rò rỉ tenant context,1. Cấu hình pool maximumPoolSize=1\n2. Cả Tenant A và Tenant B đều có dữ liệu Lead,1. Gửi request API dưới quyền Tenant A\n2. Gửi ngay request API tiếp theo dưới quyền Tenant B trên cùng 1 connection,Pool size: 1\nRequest 1: Tenant A\nRequest 2: Tenant B,1. Request 1 chỉ trả về dữ liệu Tenant A\n2. Request 2 chỉ trả về dữ liệu Tenant B\n3. Không còn sót trạng thái SET LOCAL từ request trước,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC010,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant cho các bảng Commercial V8 (Estimations/Quotations/Contracts),1. Tenant A có Estimation/Quotation/Contract\n2. Đăng nhập bằng ORG_ADMIN của Tenant B,1. Gọi GET /api/v1/contracts\n2. Gọi GET /api/v1/opportunities/{opp_A_id}/estimations,Token: Tenant B,1. GET /api/v1/contracts trả về danh sách rỗng\n2. Truy cập Estimation của Tenant A bị trả về 404 Not Found,Đạt kỳ vọng qua CommercialIntegrationTest & Playwright (commercial-core.spec.ts),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
-TC011,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant cho File Attachments (list/download/delete),1. Tenant A đã upload file A1 vào Brief B1\n2. Đăng nhập bằng ORG_ADMIN của Tenant B,1. Tenant B gọi GET /api/v1/attachments?entityType=REQUIREMENT_BRIEF&entityId={B1}\n2. Tenant B gọi download hoặc DELETE /api/v1/attachments/{A1},Token: Tenant B,"1. Cả list, download và delete đều bị chặn với HTTP 404 Not Found\n2. RLS trên file_attachments và prefix check storage_key ngăn rò rỉ dữ liệu",Đạt kỳ vọng qua AttachmentIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC012,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant cho bảng email_outbox và endpoint /api/v1/notifications/email-outbox,1. Tenant A có 4 bản ghi email_outbox\n2. Đăng nhập bằng ORG_ADMIN của Tenant B,1. Tenant B gọi GET /api/v1/notifications/email-outbox,Token: ORG_ADMIN Tenant B,1. Trả về danh sách rỗng\n2. PostgreSQL FORCE RLS ngăn hoàn toàn truy cập outbox của Tenant A,Đạt kỳ vọng qua EmailOutboxIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC013,2. Security & RLS,Kiểm tra phân quyền RBAC và Cross-Tenant RLS cho Custom Pipeline Stages,1. User A ở Org 2 có vai trò SALES_REP\n2. Org 1 có stage tùy biến riêng,1. Đăng nhập với SALES_REP ở Org 2 gọi GET /api/v1/pipeline-stages\n2. Thử gọi POST /api/v1/pipeline-stages,Token: SALES_REP Org 2,"1. Chỉ thấy 6 stage của Org 2, không thấy stage của Org 1\n2. Tạo stage bị chặn 403 Forbidden (chỉ ORG_ADMIN/SALES_MANAGER được phép)",Đạt kỳ vọng qua MultiOrgAndCustomPipelineIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC014,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant cho Advanced Analytics (/api/v1/reports/analytics),"1. Tenant A có dữ liệu Deal, Contract và Loss Reason\n2. Đăng nhập bằng ORG_ADMIN của Tenant B",1. Tenant B gọi GET /api/v1/reports/analytics?months=6,Token: ORG_ADMIN Tenant B,"1. Toàn bộ KPI (openDealsCount, wonDealsCount, contractedValue) trả về 0\n2. lossReasons và salesRepLeaderboard trả về danh sách rỗng",Đạt kỳ vọng qua AdvancedAnalyticsIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC015,3. Phân quyền (RBAC),Kiểm tra Data Scope của SALES_REP: Chỉ xem/sửa được Lead và Opportunity của mình,1. SALES_REP_1 sở hữu Lead L1\n2. SALES_REP_2 sở hữu Lead L2 trong cùng Org,1. Đăng nhập bằng SALES_REP_1\n2. Mở danh sách Leads\n3. Thử gọi GET/PUT vào Lead L2,User: SALES_REP_1\nMục tiêu: L2 (của SALES_REP_2),1. Danh sách chỉ hiển thị L1\n2. Truy cập trực tiếp L2 bị trả về 403 Forbidden,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC016,3. Phân quyền (RBAC),Kiểm tra SALES_MANAGER xem được toàn bộ dữ liệu team và gán được Presales,1. Đăng nhập bằng SALES_MANAGER\n2. Tồn tại Opportunity OPP-1 do SALES_REP_1 phụ trách,1. Mở chi tiết OPP-1\n2. Gán PRESALES_1 vào OPP-1\n3. Lưu thay đổi,OPP-1\nPresales: PRESALES_1,1. Gán thành công\n2. PRESALES_1 nhận được thông báo trong ứng dụng\n3. Audit log ghi nhận thao tác gán,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC017,3. Phân quyền (RBAC),Kiểm tra PRESALES không thể truy cập Leads và không được đổi Pipeline Stage,1. Đăng nhập bằng PRESALES\n2. Được gán vào OPP-1,1. Thử truy cập trang /leads\n2. Mở OPP-1\n3. Thử đổi Stage từ DISCOVERY sang NEGOTIATION,Role: PRESALES\nOPP-1,1. Trang /leads bị chặn (403)\n2. Xem được chi tiết OPP-1\n3. API đổi Stage trả về 403 Forbidden,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC018,3. Phân quyền (RBAC),Kiểm tra DELIVERY chỉ xem được Opportunity CLOSED_WON và Handover được phân công,1. Đăng nhập bằng DELIVERY\n2. OPP-OPEN đang ở DISCOVERY\n3. OPP-WON đã CLOSED_WON kèm Handover H1 gán cho DELIVERY,1. Gọi GET /api/v1/opportunities\n2. Thử gọi GET /api/v1/opportunities/OPP-OPEN\n3. Mở Handover H1,Role: DELIVERY,1. Chỉ thấy OPP-WON / H1\n2. Truy cập trực tiếp OPP-OPEN trả về 403 hoặc 404,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC019,3. Phân quyền (RBAC),Kiểm tra chỉ ORG_ADMIN mới có quyền mời thành viên hoặc đổi role/trạng thái thành viên,1. Đã đăng nhập bằng tài khoản SALES_MANAGER hoặc SALES_REP của Alpha Software,1. Thử truy cập trang /members\n2. Gửi POST /api/v1/invitations hoặc PATCH /api/v1/members/{id},Role: SALES_MANAGER / SALES_REP,1. API trả về HTTP 403 Forbidden\n2. Không tạo được invite và không thay đổi được role/status thành viên,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
-TC020,4. Lead & Pipeline,"Kiểm tra Convert Lead chạy atomic tạo đồng thời Account, Contact và Opportunity (BR-LEAD-03)",1. Đăng nhập bằng SALES_REP\n2. Lead L1 đang ở trạng thái QUALIFIED,1. Mở Lead L1\n2. Nhấn Convert Lead\n3. Chọn tạo mới Account & Opportunity\n4. Xác nhận chuyển đổi,Lead: John Doe / Acme Corp\nTên Opp: Acme Web Portal,"1. Account, Contact và Opportunity (stage NEW) được tạo trong cùng 1 transaction\n2. Trạng thái Lead L1 chuyển thành CONVERTED\n3. Audit log ghi nhận LEAD_CONVERTED",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC021,4. Lead & Pipeline,Kiểm tra Lead đã CONVERTED hoặc DISQUALIFIED chỉ đọc và không thể convert lại (BR-LEAD-02),1. Lead L1 đang ở trạng thái CONVERTED,1. Mở chi tiết Lead L1\n2. Thử sửa số điện thoại hoặc gọi POST /api/v1/leads/{id}/convert,Lead L1 (status=CONVERTED),1. Nút Sửa và Convert bị khóa trên UI\n2. API trả về lỗi 400/409 Conflict,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC022,4. Lead & Pipeline,Kiểm tra chuyển Opportunity sang CLOSED_LOST bắt buộc nhập lost_reason (BR-OPP-02),1. Đăng nhập bằng SALES_REP\n2. Opportunity OPP-1 đang ở stage NEGOTIATION,1. Chuyển OPP-1 sang stage CLOSED_LOST\n2. Để trống lost_reason và bấm Lưu\n3. Nhập lost_reason và bấm Lưu,Stage: CLOSED_LOST\nLần 1: để trống\nLần 2: 'Khách cắt ngân sách',1. Lần 1 báo lỗi validation 400\n2. Lần 2 lưu thành công và tự động ghi closed_at,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC023,4. Lead & Pipeline,Kiểm tra chỉ SALES_MANAGER hoặc ORG_ADMIN được mở lại deal đã đóng (BR-OPP-03),1. OPP-1 đang ở CLOSED_LOST\n2. Chưa có Handover nào ở trạng thái ACCEPTED,1. Đăng nhập bằng SALES_REP và thử chuyển OPP-1 về NEGOTIATION\n2. Đăng nhập bằng SALES_MANAGER và chuyển OPP-1 về NEGOTIATION,OPP-1 (CLOSED_LOST),1. SALES_REP bị từ chối với 403 Forbidden\n2. SALES_MANAGER thực hiện thành công\n3. Audit log ghi nhận OPP_REOPENED,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC024,4. Lead & Pipeline,Kiểm tra lọc và tìm kiếm danh sách Lead theo status và từ khóa vẫn tuân thủ Data Scope,1. SALES_REP_1 sở hữu Lead 'Acme Web'\n2. SALES_REP_2 sở hữu Lead 'Acme Mobile' trong cùng Org,1. Đăng nhập bằng SALES_REP_1\n2. Mở trang /leads\n3. Chọn filter status QUALIFIED và nhập từ khóa 'Acme',Filter: QUALIFIED\nSearch: Acme,1. Chỉ hiển thị Lead 'Acme Web' của SALES_REP_1\n2. Không lộ Lead 'Acme Mobile' của SALES_REP_2,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
-TC025,4. Lead & Pipeline,Kiểm tra Convert Lead gắn vào Account đã tồn tại không tạo trùng Account (BR-LEAD-03),1. Đã tồn tại Account 'Acme Corp'\n2. Lead L2 đang ở trạng thái QUALIFIED thuộc quyền SALES_REP_1,1. Mở Lead L2 trên /leads\n2. Nhấn Convert Lead\n3. Chọn Account có sẵn 'Acme Corp' (hoặc nhập đúng tên 'Acme Corp') và nhập thông tin Opportunity\n4. Xác nhận chuyển đổi,Lead L2\nAccount có sẵn: Acme Corp,1. Không tạo thêm Account 'Acme Corp' mới\n2. Tạo Contact và Opportunity mới gắn vào Account 'Acme Corp' hiện có\n3. Trạng thái Lead L2 chuyển thành CONVERTED và ghi audit log LEAD_CONVERTED,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
-TC026,4. Lead & Pipeline,Kiểm tra tên Account là duy nhất theo từng Tenant (không phân biệt hoa/thường),1. Tenant A đã có Account 'Acme Corp'\n2. Tồn tại Tenant B chưa có Account 'Acme Corp',1. Đăng nhập Tenant A và tạo Account tên 'acme corp'\n2. Đăng nhập Tenant B và tạo Account tên 'Acme Corp',Tenant A: 'acme corp'\nTenant B: 'Acme Corp',1. Tenant A bị chặn với HTTP 409 Conflict (ACCOUNT_EXISTS)\n2. Tenant B tạo thành công do phạm vi duy nhất tách theo từng Tenant,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
-TC027,4. Lead & Pipeline,Kiểm tra gán Presales không hợp lệ (sai role hoặc không thuộc Tenant) bị chặn,1. Đã đăng nhập bằng SALES_MANAGER của Tenant A\n2. User U1 có role SALES_REP (không phải PRESALES),1. Mở chi tiết OPP-1\n2. Gửi PATCH /api/v1/opportunities/{id}/presales với presalesId = U1,OPP-1\npresalesId: U1 (SALES_REP),1. Hệ thống từ chối với HTTP 400 Bad Request (INVALID_PRESALES_USER)\n2. presales_id của OPP-1 không bị thay đổi,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
-TC028,5. IT Outsourcing,Kiểm tra PRESALES tạo và cập nhật Requirement Brief cho Opportunity được gán (BR-OUT-01),1. Đăng nhập bằng PRESALES\n2. Được gán vào OPP-1,"1. Mở OPP-1 -> tab Requirement Brief\n2. Điền project_type, summary, scope_description, budget_min/max\n3. Nhấn Lưu",Loại: WEB\nNgân sách: 20000 - 35000 USD,1. Lưu Requirement Brief thành công (quan hệ 1-1 với OPP-1)\n2. Giá trị tiền tệ kiểu Decimal được lưu chính xác,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC029,5. IT Outsourcing,Kiểm tra validation ngân sách: budget_min phải <= budget_max và >= 0 (BR-ACT-02),1. Đang chỉnh sửa Requirement Brief trên OPP-1,1. Nhập budget_min = 50000 và budget_max = 30000\n2. Nhấn Lưu,budget_min: 50000\nbudget_max: 30000,1. Hiển thị lỗi validation (400 Bad Request)\n2. Dữ liệu không được lưu vào DB,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC030,5. IT Outsourcing,Kiểm tra không thể tạo Delivery Handover nếu Opportunity chưa CLOSED_WON (BR-OUT-02),1. OPP-1 đang ở stage NEGOTIATION\n2. Đã có Requirement Brief,1. Thử tạo Delivery Handover cho OPP-1 qua UI hoặc POST /api/v1/handovers,OPP-1 (stage=NEGOTIATION),1. Thao tác bị chặn (HTTP 400/409)\n2. Thông báo lỗi nêu rõ Opportunity phải ở trạng thái CLOSED_WON,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC031,5. IT Outsourcing,Kiểm tra không thể tạo Delivery Handover nếu thiếu summary trong Requirement Brief (BR-OUT-02),1. OPP-1 đã CLOSED_WON\n2. Chưa có Requirement Brief hoặc trường summary bị trống,1. Thử tạo Delivery Handover cho OPP-1,"OPP-1 (CLOSED_WON, thiếu Brief)",1. Thao tác bị chặn (HTTP 400/409)\n2. Thông báo lỗi yêu cầu phải có summary của Requirement Brief,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC032,5. IT Outsourcing,Kiểm tra tạo Handover thành công và luồng Delivery tiếp nhận (BR-OUT-03),1. OPP-1 đã CLOSED_WON và có Requirement Brief\n2. Tồn tại tài khoản DELIVERY_1,1. SALES_REP tạo Handover và gán cho DELIVERY_1\n2. Đăng nhập bằng DELIVERY_1\n3. Chuyển trạng thái Handover PENDING -> IN_REVIEW -> ACCEPTED,Handover H1\nChecklist: 3 mục,1. DELIVERY_1 nhận thông báo trong ứng dụng\n2. Handover chuyển sang ACCEPTED kèm thời gian accepted_at\n3. Sales Rep & Sales Manager nhận thông báo\n4. Audit log ghi nhận các lần đổi trạng thái,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC033,5. IT Outsourcing,Kiểm tra từ chối (Reject) Handover bắt buộc nhập risks_and_notes (BR-OUT-03),1. Handover H1 đang ở IN_REVIEW\n2. Đang đăng nhập bằng DELIVERY_1 được gán,1. Nhấn Reject khi để trống risks_and_notes\n2. Nhập lý do 'Thiếu tài liệu API spec' và xác nhận Reject,Lý do: 'Thiếu tài liệu API spec',"1. Để trống lý do bị chặn (HTTP 400)\n2. Khi có lý do, Handover chuyển trạng thái REJECTED và gửi thông báo cho Sales",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC034,5. IT Outsourcing,Kiểm tra cập nhật Checklist bàn giao trên Delivery Handover và cô lập quyền DELIVERY theo người được gán,1. Handover H1 được gán cho DELIVERY_1\n2. Tồn tại DELIVERY_2 trong cùng Org,1. Đăng nhập bằng DELIVERY_1 và tick hoàn thành 1 mục checklist trên /handovers\n2. Đăng nhập bằng DELIVERY_2 và thử xem hoặc chuyển trạng thái H1,"Handover H1\nUsers: DELIVERY_1, DELIVERY_2",1. DELIVERY_1 tick thành công và lưu completed_by/completed_at\n2. DELIVERY_2 không thấy H1 trong danh sách và bị chặn 403 Forbidden nếu truy cập trực tiếp,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
-TC035,"6. Activities, KPI & Audit",Kiểm tra tạo Activity (Call/Meeting/Note) và Task gắn với Opportunity,1. Đang đăng nhập bằng SALES_REP sở hữu OPP-1,1. Tạo Activity loại Meeting trên OPP-1\n2. Tạo Task giao cho chính mình với hạn ngày mai\n3. Đánh dấu Task hoàn thành (DONE),Activity: Discovery Call\nTask: Gửi email follow-up,"1. Activity hiển thị trên timeline của OPP-1 (lưu UTC, hiển thị giờ local)\n2. Task chuyển trạng thái TODO -> DONE và ghi nhận completed_at",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC036,"6. Activities, KPI & Audit",Kiểm tra độ chính xác của Dashboard KPI theo từng Role,"1. Org có 5 Leads, 3 Opportunities (1 Won $50k, 1 Lost, 1 Open $30k)",1. Đăng nhập bằng SALES_MANAGER xem Dashboard\n2. Đăng nhập bằng SALES_REP (chỉ sở hữu 1 deal Open $30k) xem Dashboard,Bộ dữ liệu KPI mẫu,"1. SALES_MANAGER thấy chỉ số toàn Org ($50k won, $30k open, tỉ lệ thắng 50%)\n2. SALES_REP chỉ thấy chỉ số cá nhân ($30k open)",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC037,"6. Activities, KPI & Audit",Kiểm tra tính bất biến của Audit Log: Không API nào cho phép sửa/xóa audit_logs (BR-ACT-01),1. Đang đăng nhập bằng ORG_ADMIN\n2. Hệ thống đã có bản ghi audit_logs,1. Thử gọi PUT/PATCH/DELETE vào /api/v1/audit-logs/{id},ID bản ghi audit_log có sẵn,1. Endpoint không tồn tại hoặc trả về 405/403\n2. Dữ liệu audit_logs còn nguyên vẹn,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
-TC038,"6. Activities, KPI & Audit",Kiểm tra phân quyền Activity/Task theo Opportunity Data Scope,1. SALES_REP_1 sở hữu OPP-1\n2. SALES_REP_2 cùng Tenant A không sở hữu OPP-1,1. Đăng nhập bằng SALES_REP_2\n2. Gọi GET/POST /api/v1/activities cho entityId = OPP-1,User: SALES_REP_2\nTarget: OPP-1,1. Hệ thống chặn với HTTP 403 Forbidden\n2. Không đọc hoặc ghi được Activity trên deal của người khác,Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
-TC039,"6. Activities, KPI & Audit",Kiểm tra Notification khi gán Presales và đánh dấu đã đọc thành công,1. SALES_MANAGER gán PRESALES_1 vào OPP-1,1. Đăng nhập bằng PRESALES_1\n2. Gọi GET /api/v1/notifications\n3. Gọi PATCH /api/v1/notifications/{id}/read,User: PRESALES_1\nNotification: OPP_PRESALES_ASSIGNED,"1. Notification mới hiển thị với read=false\n2. Sau khi đánh dấu đã đọc (204 No Content), read chuyển thành true kèm read_at",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
-TC040,7. Commercial (Phase 2),Kiểm tra tạo Resource Estimation tự động tính totalManDays và totalCost bằng Decimal (BR-COM-01),1. Đã đăng nhập với SALES_REP hoặc PRESALES\n2. Tồn tại Opportunity OPP-1,1. Mở Drawer OPP-1 trên /pipeline\n2. Tạo Estimation với 20 man-days x $500 và 15 man-days x $400,BE: 20 x 500\nFE: 15 x 400,1. Lưu thành công (201 Created)\n2. Hệ thống tính đúng totalManDays = 35.00 và totalCost = 16000.00,Đạt kỳ vọng qua CommercialIntegrationTest & Playwright (commercial-core.spec.ts),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
-TC041,7. Commercial (Phase 2),Kiểm tra Quotation chỉ sửa được ở DRAFT và chỉ SALES_MANAGER/ORG_ADMIN được duyệt APPROVED (BR-COM-02),1. Quotation Q1 được tạo từ Estimation với chiết khấu 10%\n2. Tồn tại SALES_REP và ORG_ADMIN,1. SALES_REP chuyển Q1 từ DRAFT -> SENT\n2. SALES_REP thử sửa Q1 hoặc duyệt APPROVED\n3. ORG_ADMIN duyệt Q1 -> APPROVED,"Q1 (subtotal 16000, discount 10%)",1. Tổng tiền sau giảm là 14400.00\n2. Sửa Q1 sau khi SENT bị chặn 409 (QUOTATION_LOCKED)\n3. SALES_REP duyệt bị chặn 403; ORG_ADMIN duyệt thành công và ghi approved_at,Đạt kỳ vọng qua CommercialIntegrationTest & Playwright (commercial-core.spec.ts),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
-TC042,7. Commercial (Phase 2),Kiểm tra tạo Contract yêu cầu Opportunity CLOSED_WON và tổng Milestones <= contractValue (BR-COM-03),1. OPP-1 chưa CLOSED_WON\n2. Sau đó chuyển OPP-1 sang CLOSED_WON,1. Thử tạo Contract khi OPP-1 đang mở\n2. Chuyển OPP-1 sang CLOSED_WON và tạo Contract kèm Milestone vượt contractValue\n3. Tạo Contract hợp lệ với 2 Milestones và đánh dấu PAID,Contract: $14400\nMilestones: $7200 + $7200,1. Chưa CLOSED_WON bị chặn 409 (OPPORTUNITY_NOT_WON)\n2. Milestone vượt tổng bị chặn 400 (MILESTONES_EXCEED_CONTRACT_VALUE)\n3. Hợp đồng và Milestone PAID lưu chính xác kèm paid_at,Đạt kỳ vọng qua CommercialIntegrationTest & Playwright (commercial-core.spec.ts),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
-TC043,8. File Attachments (Phase 2),Kiểm tra upload và tải xuống file đính kèm (PDF) vào Requirement Brief / Quotation / Contract trên S3/MinIO,1. Đã đăng nhập và tồn tại Requirement Brief / Quotation / Contract thuộc Tenant A,1. Upload file scope-brief.pdf qua POST /api/v1/attachments?entityType=REQUIREMENT_BRIEF&entityId={id}\n2. Tải xuống qua GET /api/v1/attachments/{attachmentId}/download,File: scope-brief.pdf,1. Trả về 201 Created\n2. storage_key bắt đầu bằng {tenantId}/requirement_brief/{id}/\n3. Download trả về đúng nội dung bytes với header Content-Disposition: attachment,Đạt kỳ vọng qua AttachmentIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC044,8. File Attachments (Phase 2),Kiểm tra chặn upload file định dạng nguy hiểm (.exe/.sh/.html) hoặc vượt quá 10MB,1. Đã đăng nhập vào Tenant A và có entityId hợp lệ,1. Thử upload file malware.exe qua POST /api/v1/attachments,File: malware.exe,1. Bị từ chối với HTTP 400 Bad Request (UNSUPPORTED_FILE_TYPE)\n2. Không lưu record DB hay object trên MinIO,Đạt kỳ vọng qua AttachmentIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC045,9. Email Worker (Phase 2),Kiểm tra Outbox Pattern gửi email mời thành viên (INVITATION_CREATED) và duyệt báo giá (QUOTATION_APPROVED),1. Đã đăng nhập ORG_ADMIN tại Tenant A\n2. Tồn tại Quotation ở trạng thái SENT của SALES_REP,1. Tạo lời mời thành viên mới qua InvitationService\n2. Duyệt Quotation -> APPROVED\n3. Chạy EmailOutboxRelayWorker.relayForTenant(tenantA),Invite: rep@alpha.test\nQuotation: SENT -> APPROVED,1. Sinh 2 bản ghi email_outbox trạng thái PENDING chứa link /invite?token=... và thông báo duyệt báo giá\n2. Relay worker gửi qua EmailSenderPort và cập nhật status=SENT kèm sent_at,Đạt kỳ vọng qua EmailOutboxIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC046,9. Email Worker (Phase 2),Kiểm tra DueReminderWorker nhắc hạn Task (<=24h) và Contract Milestone sắp đến hạn kèm idempotency,1. Tồn tại Task chưa DONE có due_at trong 6h tới\n2. Tồn tại Milestone chưa PAID có due_date là hôm nay,1. Chạy DueReminderWorker.scanTenant(tenantA) lần 1\n2. Chạy DueReminderWorker.scanTenant(tenantA) lần 2 trong cùng ngày\n3. Chạy EmailOutboxRelayWorker.relayForTenant(tenantA),Task due <=24h\nMilestone due today,"1. Lần 1 enqueue đúng 2 email TASK_DUE_REMINDER và MILESTONE_DUE_REMINDER\n2. Lần 2 không tạo bản ghi trùng nhờ UNIQUE (tenant_id, dedup_key)\n3. Relay gửi đủ email và chuyển status=SENT",Đạt kỳ vọng qua EmailOutboxIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC047,10. Multi-org & Custom Pipeline (Phase 2),Kiểm tra Multi-org Switcher liệt kê đủ tổ chức và chuyển nhanh tenant cấp đúng role mới,1. User A là ORG_ADMIN tại Org 1 và được mời làm SALES_REP tại Org 2\n2. Tồn tại Org 3 mà User A không thuộc về,1. Gọi GET /api/v1/auth/organizations\n2. Gọi POST /api/v1/auth/switch-tenant sang Org 2\n3. Thử gọi switch-tenant sang Org 3,User A thuộc Org 1 & Org 2,1. Trả về đúng 2 tổ chức (Org 1 current=true)\n2. Chuyển sang Org 2 thành công với role=SALES_REP và cookie JWT mới\n3. Chuyển sang Org 3 bị chặn 403 Forbidden (TENANT_ACCESS_DENIED),Đạt kỳ vọng qua MultiOrgAndCustomPipelineIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC048,10. Multi-org & Custom Pipeline (Phase 2),"Kiểm tra tùy biến Pipeline Stages (tạo, sửa, reorder không đụng unique position, bảo vệ stage hệ thống/đang dùng)",1. Đã đăng nhập ORG_ADMIN tại Org 1,"1. Tạo stage Technical Review (40%), sửa thành Solution Review (45%), reorder lên vị trí #1\n2. Thử xóa Closed Won và thử xóa stage đang có Opportunity\n3. Chuyển Opportunity sang stage khác rồi xóa stage trống",Stage: Technical Review -> Solution Review,"1. Tạo/sửa/reorder thành công không lỗi uq_pipeline_stages_tenant_pos\n2. Xóa Closed Won bị chặn 409 (SYSTEM_STAGE_LOCKED), xóa stage đang dùng bị chặn 409 (STAGE_IN_USE)\n3. Xóa stage trống thành công và đánh lại thứ tự liên tục",Đạt kỳ vọng qua MultiOrgAndCustomPipelineIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
-TC049,11. Advanced Analytics (Phase 2),"Kiểm tra tính toán Revenue Forecast theo tháng (Weighted Pipeline + Milestone), Stage Breakdown, Loss Reason Analysis và Leaderboard","1. Đã đăng nhập ORG_ADMIN tại Tenant A\n2. Có Open Deal (Negotiation 75%, $10,000), Won Deal ($20,000) + Contract ($8,000 Paid + $12,000 Planned), và Lost Deal (Budget cut)",1. Gọi GET /api/v1/reports/analytics?months=6\n2. Thử gọi GET /api/v1/reports/analytics?months=2,months=6 / months=2,"1. weightedPipelineValue=$7,500, collectedRevenue=$8,000, pendingMilestoneRevenue=$12,000, winRate=50%\n2. monthlyForecast trả về đủ 6 tháng với totalExpected tháng kế tiếp =$19,500\n3. lossReasons ghi nhận 'Budget cut' (100%)\n4. months=2 bị từ chối 400 Bad Request",Đạt kỳ vọng qua AdvancedAnalyticsIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC001,1. Tenancy & Auth,Kiểm tra đăng ký Organization mới thành công và tự động seed 6 pipeline stages mặc định,1. Người dùng chưa có tài khoản,"1. Mở trang Đăng ký
+2. Nhập họ tên, email, mật khẩu và tên Organization
+3. Nhấn Đăng ký","Họ tên: Nguyễn Văn A
+Email: admin@alpha.com
+Mật khẩu: StrongPass123!
+Org: Alpha Software","1. Tài khoản và Organization Alpha Software được tạo
+2. Người dùng được gán role ORG_ADMIN
+3. Tự động tạo sẵn 6 pipeline stages mặc định
+4. Chuyển hướng về trang Dashboard",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC002,1. Tenancy & Auth,Kiểm tra Đăng nhập thất bại khi sai mật khẩu và không lộ thông tin nhạy cảm,1. Tài khoản đã tồn tại trong Alpha Software,"1. Mở trang Đăng nhập
+2. Nhập email đúng và mật khẩu sai
+3. Nhấn Đăng nhập","Email: admin@alpha.com
+Mật khẩu: WrongPassword","1. Hệ thống trả về HTTP 401
+2. Hiển thị thông báo chung 'Email hoặc mật khẩu không đúng'
+3. Không thiết lập auth cookie",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC003,1. Tenancy & Auth,Kiểm tra ORG_ADMIN mời thành viên và người được mời tham gia đúng role,1. Đã đăng nhập bằng tài khoản ORG_ADMIN của Alpha Software,"1. Vào mục Thành viên Organization
+2. Nhấn Mời thành viên
+3. Nhập email và chọn role SALES_REP
+4. Sao chép link mời và mở bằng tab ẩn danh
+5. Hoàn tất đăng ký","Email: sales1@alpha.com
+Role: SALES_REP","1. Link mời được tạo với thời hạn 7 ngày
+2. Người được mời gia nhập Alpha Software với role SALES_REP
+3. Invite token chỉ dùng được 1 lần và vô hiệu sau khi dùng",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC004,1. Tenancy & Auth,Kiểm tra không thể vô hiệu hóa hoặc hạ quyền ORG_ADMIN cuối cùng (BR-TEN-02),1. Alpha Software chỉ còn 1 ORG_ADMIN đang hoạt động,"1. Vào mục Thành viên Organization
+2. Thử đổi role của ORG_ADMIN cuối cùng sang SALES_MANAGER hoặc vô hiệu hóa tài khoản",Tài khoản: admin@alpha.com,"1. Thao tác bị chặn (HTTP 400/409)
+2. Hiển thị thông báo yêu cầu phải có ít nhất một ORG_ADMIN đang hoạt động",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC005,1. Tenancy & Auth,Kiểm tra không thể mời email đã là thành viên đang hoạt động trong Organization (BR-TEN-03),"1. Đã đăng nhập bằng ORG_ADMIN của Alpha Software
+2. Email sales1@alpha.com đã là thành viên ACTIVE trong Alpha Software","1. Vào trang Thành viên & Invite
+2. Nhập email sales1@alpha.com và chọn role PRESALES
+3. Nhấn Gửi lời mời","Email: sales1@alpha.com
+Role: PRESALES","1. Hệ thống chặn thao tác với HTTP 409 Conflict (MEMBER_ALREADY_EXISTS)
+2. Hiển thị thông báo thành viên đã tồn tại trong Organization",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
+TC006,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant khi đọc: Tenant A không xem được dữ liệu Tenant B (API & RLS),"1. Tồn tại Tenant A (Alpha) và Tenant B (Beta)
+2. Tenant B có Lead mã L-BETA-1","1. Đăng nhập với tài khoản ORG_ADMIN của Tenant A
+2. Gọi GET /api/v1/leads/L-BETA-1
+3. Gọi GET /api/v1/leads","Token: Tenant A
+ID mục tiêu: L-BETA-1","1. GET theo ID trả về 404 hoặc 403
+2. API danh sách chỉ trả về Lead của Tenant A
+3. Không rò rỉ bất kỳ dòng dữ liệu nào của Tenant B",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC007,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant khi ghi: Bỏ qua hoặc chặn tenant_id do client gửi lên,1. Đã đăng nhập bằng SALES_REP của Tenant A,"1. Gửi POST /api/v1/leads kèm tenant_id của Tenant B trong JSON body
+2. Gửi PUT /api/v1/opportunities/{opp_B_id} bằng token Tenant A","Body: {fullName: 'Test', tenantId: '<TENANT_B_ID>'}","1. Lead tạo mới thuộc về Tenant A (không bao giờ là Tenant B) hoặc bị từ chối
+2. Dữ liệu của Tenant B không bị thay đổi",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC008,2. Security & RLS,Kiểm tra PostgreSQL RLS Fail-Closed: Truy vấn thiếu app.current_tenant_id phải trả về 0 dòng,"1. PostgreSQL đã chạy migration V5 bật RLS
+2. Bảng leads đang có dữ liệu","1. Kết nối PostgreSQL bằng user ttncrm_app
+2. Chạy SELECT * FROM leads mà không thiết lập app.current_tenant_id",DB Role: ttncrm_app,"1. Câu SELECT trả về 0 dòng (fail-closed)
+2. Câu INSERT khi thiếu app.current_tenant_id bị chặn bởi RLS WITH CHECK",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC009,2. Security & RLS,Kiểm tra tái sử dụng Connection Pool (HikariCP) không làm rò rỉ tenant context,"1. Cấu hình pool maximumPoolSize=1
+2. Cả Tenant A và Tenant B đều có dữ liệu Lead","1. Gửi request API dưới quyền Tenant A
+2. Gửi ngay request API tiếp theo dưới quyền Tenant B trên cùng 1 connection","Pool size: 1
+Request 1: Tenant A
+Request 2: Tenant B","1. Request 1 chỉ trả về dữ liệu Tenant A
+2. Request 2 chỉ trả về dữ liệu Tenant B
+3. Không còn sót trạng thái SET LOCAL từ request trước",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC010,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant cho các bảng Commercial V8 (Estimations/Quotations/Contracts),"1. Tenant A có Estimation/Quotation/Contract
+2. Đăng nhập bằng ORG_ADMIN của Tenant B","1. Gọi GET /api/v1/contracts
+2. Gọi GET /api/v1/opportunities/{opp_A_id}/estimations",Token: Tenant B,"1. GET /api/v1/contracts trả về danh sách rỗng
+2. Truy cập Estimation của Tenant A bị trả về 404 Not Found",Đạt kỳ vọng qua CommercialIntegrationTest & Playwright (commercial-core.spec.ts),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
+TC011,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant cho File Attachments (list/download/delete),"1. Tenant A đã upload file A1 vào Brief B1
+2. Đăng nhập bằng ORG_ADMIN của Tenant B","1. Tenant B gọi GET /api/v1/attachments?entityType=REQUIREMENT_BRIEF&entityId={B1}
+2. Tenant B gọi download hoặc DELETE /api/v1/attachments/{A1}",Token: Tenant B,"1. Cả list, download và delete đều bị chặn với HTTP 404 Not Found
+2. RLS trên file_attachments và prefix check storage_key ngăn rò rỉ dữ liệu",Đạt kỳ vọng qua AttachmentIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC012,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant cho bảng email_outbox và endpoint /api/v1/notifications/email-outbox,"1. Tenant A có 4 bản ghi email_outbox
+2. Đăng nhập bằng ORG_ADMIN của Tenant B",1. Tenant B gọi GET /api/v1/notifications/email-outbox,Token: ORG_ADMIN Tenant B,"1. Trả về danh sách rỗng
+2. PostgreSQL FORCE RLS ngăn hoàn toàn truy cập outbox của Tenant A",Đạt kỳ vọng qua EmailOutboxIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC013,2. Security & RLS,Kiểm tra phân quyền RBAC và Cross-Tenant RLS cho Custom Pipeline Stages,"1. User A ở Org 2 có vai trò SALES_REP
+2. Org 1 có stage tùy biến riêng","1. Đăng nhập với SALES_REP ở Org 2 gọi GET /api/v1/pipeline-stages
+2. Thử gọi POST /api/v1/pipeline-stages",Token: SALES_REP Org 2,"1. Chỉ thấy 6 stage của Org 2, không thấy stage của Org 1
+2. Tạo stage bị chặn 403 Forbidden (chỉ ORG_ADMIN/SALES_MANAGER được phép)",Đạt kỳ vọng qua MultiOrgAndCustomPipelineIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC014,2. Security & RLS,Kiểm tra cô lập dữ liệu Cross-Tenant cho Advanced Analytics (/api/v1/reports/analytics),"1. Tenant A có dữ liệu Deal, Contract và Loss Reason
+2. Đăng nhập bằng ORG_ADMIN của Tenant B",1. Tenant B gọi GET /api/v1/reports/analytics?months=6,Token: ORG_ADMIN Tenant B,"1. Toàn bộ KPI (openDealsCount, wonDealsCount, contractedValue) trả về 0
+2. lossReasons và salesRepLeaderboard trả về danh sách rỗng",Đạt kỳ vọng qua AdvancedAnalyticsIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC015,3. Phân quyền (RBAC),Kiểm tra Data Scope của SALES_REP: Chỉ xem/sửa được Lead và Opportunity của mình,"1. SALES_REP_1 sở hữu Lead L1
+2. SALES_REP_2 sở hữu Lead L2 trong cùng Org","1. Đăng nhập bằng SALES_REP_1
+2. Mở danh sách Leads
+3. Thử gọi GET/PUT vào Lead L2","User: SALES_REP_1
+Mục tiêu: L2 (của SALES_REP_2)","1. Danh sách chỉ hiển thị L1
+2. Truy cập trực tiếp L2 bị trả về 403 Forbidden",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC016,3. Phân quyền (RBAC),Kiểm tra SALES_MANAGER xem được toàn bộ dữ liệu team và gán được Presales,"1. Đăng nhập bằng SALES_MANAGER
+2. Tồn tại Opportunity OPP-1 do SALES_REP_1 phụ trách","1. Mở chi tiết OPP-1
+2. Gán PRESALES_1 vào OPP-1
+3. Lưu thay đổi","OPP-1
+Presales: PRESALES_1","1. Gán thành công
+2. PRESALES_1 nhận được thông báo trong ứng dụng
+3. Audit log ghi nhận thao tác gán",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC017,3. Phân quyền (RBAC),Kiểm tra PRESALES không thể truy cập Leads và không được đổi Pipeline Stage,"1. Đăng nhập bằng PRESALES
+2. Được gán vào OPP-1","1. Thử truy cập trang /leads
+2. Mở OPP-1
+3. Thử đổi Stage từ DISCOVERY sang NEGOTIATION","Role: PRESALES
+OPP-1","1. Trang /leads bị chặn (403)
+2. Xem được chi tiết OPP-1
+3. API đổi Stage trả về 403 Forbidden",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC018,3. Phân quyền (RBAC),Kiểm tra DELIVERY chỉ xem được Opportunity CLOSED_WON và Handover được phân công,"1. Đăng nhập bằng DELIVERY
+2. OPP-OPEN đang ở DISCOVERY
+3. OPP-WON đã CLOSED_WON kèm Handover H1 gán cho DELIVERY","1. Gọi GET /api/v1/opportunities
+2. Thử gọi GET /api/v1/opportunities/OPP-OPEN
+3. Mở Handover H1",Role: DELIVERY,"1. Chỉ thấy OPP-WON / H1
+2. Truy cập trực tiếp OPP-OPEN trả về 403 hoặc 404",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC019,3. Phân quyền (RBAC),Kiểm tra chỉ ORG_ADMIN mới có quyền mời thành viên hoặc đổi role/trạng thái thành viên,1. Đã đăng nhập bằng tài khoản SALES_MANAGER hoặc SALES_REP của Alpha Software,"1. Thử truy cập trang /members
+2. Gửi POST /api/v1/invitations hoặc PATCH /api/v1/members/{id}",Role: SALES_MANAGER / SALES_REP,"1. API trả về HTTP 403 Forbidden
+2. Không tạo được invite và không thay đổi được role/status thành viên",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
+TC020,4. Lead & Pipeline,"Kiểm tra Convert Lead chạy atomic tạo đồng thời Account, Contact và Opportunity (BR-LEAD-03)","1. Đăng nhập bằng SALES_REP
+2. Lead L1 đang ở trạng thái QUALIFIED","1. Mở Lead L1
+2. Nhấn Convert Lead
+3. Chọn tạo mới Account & Opportunity
+4. Xác nhận chuyển đổi","Lead: John Doe / Acme Corp
+Tên Opp: Acme Web Portal","1. Account, Contact và Opportunity (stage NEW) được tạo trong cùng 1 transaction
+2. Trạng thái Lead L1 chuyển thành CONVERTED
+3. Audit log ghi nhận LEAD_CONVERTED",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC021,4. Lead & Pipeline,Kiểm tra Lead đã CONVERTED hoặc DISQUALIFIED chỉ đọc và không thể convert lại (BR-LEAD-02),1. Lead L1 đang ở trạng thái CONVERTED,"1. Mở chi tiết Lead L1
+2. Thử sửa số điện thoại hoặc gọi POST /api/v1/leads/{id}/convert",Lead L1 (status=CONVERTED),"1. Nút Sửa và Convert bị khóa trên UI
+2. API trả về lỗi 400/409 Conflict",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC022,4. Lead & Pipeline,Kiểm tra chuyển Opportunity sang CLOSED_LOST bắt buộc nhập lost_reason (BR-OPP-02),"1. Đăng nhập bằng SALES_REP
+2. Opportunity OPP-1 đang ở stage NEGOTIATION","1. Chuyển OPP-1 sang stage CLOSED_LOST
+2. Để trống lost_reason và bấm Lưu
+3. Nhập lost_reason và bấm Lưu","Stage: CLOSED_LOST
+Lần 1: để trống
+Lần 2: 'Khách cắt ngân sách'","1. Lần 1 báo lỗi validation 400
+2. Lần 2 lưu thành công và tự động ghi closed_at",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC023,4. Lead & Pipeline,Kiểm tra chỉ SALES_MANAGER hoặc ORG_ADMIN được mở lại deal đã đóng (BR-OPP-03),"1. OPP-1 đang ở CLOSED_LOST
+2. Chưa có Handover nào ở trạng thái ACCEPTED","1. Đăng nhập bằng SALES_REP và thử chuyển OPP-1 về NEGOTIATION
+2. Đăng nhập bằng SALES_MANAGER và chuyển OPP-1 về NEGOTIATION",OPP-1 (CLOSED_LOST),"1. SALES_REP bị từ chối với 403 Forbidden
+2. SALES_MANAGER thực hiện thành công
+3. Audit log ghi nhận OPP_REOPENED",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC024,4. Lead & Pipeline,Kiểm tra lọc và tìm kiếm danh sách Lead theo status và từ khóa vẫn tuân thủ Data Scope,"1. SALES_REP_1 sở hữu Lead 'Acme Web'
+2. SALES_REP_2 sở hữu Lead 'Acme Mobile' trong cùng Org","1. Đăng nhập bằng SALES_REP_1
+2. Mở trang /leads
+3. Chọn filter status QUALIFIED và nhập từ khóa 'Acme'","Filter: QUALIFIED
+Search: Acme","1. Chỉ hiển thị Lead 'Acme Web' của SALES_REP_1
+2. Không lộ Lead 'Acme Mobile' của SALES_REP_2",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
+TC025,4. Lead & Pipeline,Kiểm tra Convert Lead gắn vào Account đã tồn tại không tạo trùng Account (BR-LEAD-03),"1. Đã tồn tại Account 'Acme Corp'
+2. Lead L2 đang ở trạng thái QUALIFIED thuộc quyền SALES_REP_1","1. Mở Lead L2 trên /leads
+2. Nhấn Convert Lead
+3. Chọn Account có sẵn 'Acme Corp' (hoặc nhập đúng tên 'Acme Corp') và nhập thông tin Opportunity
+4. Xác nhận chuyển đổi","Lead L2
+Account có sẵn: Acme Corp","1. Không tạo thêm Account 'Acme Corp' mới
+2. Tạo Contact và Opportunity mới gắn vào Account 'Acme Corp' hiện có
+3. Trạng thái Lead L2 chuyển thành CONVERTED và ghi audit log LEAD_CONVERTED",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
+TC026,4. Lead & Pipeline,Kiểm tra tên Account là duy nhất theo từng Tenant (không phân biệt hoa/thường),"1. Tenant A đã có Account 'Acme Corp'
+2. Tồn tại Tenant B chưa có Account 'Acme Corp'","1. Đăng nhập Tenant A và tạo Account tên 'acme corp'
+2. Đăng nhập Tenant B và tạo Account tên 'Acme Corp'","Tenant A: 'acme corp'
+Tenant B: 'Acme Corp'","1. Tenant A bị chặn với HTTP 409 Conflict (ACCOUNT_EXISTS)
+2. Tenant B tạo thành công do phạm vi duy nhất tách theo từng Tenant",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
+TC027,4. Lead & Pipeline,Kiểm tra gán Presales không hợp lệ (sai role hoặc không thuộc Tenant) bị chặn,"1. Đã đăng nhập bằng SALES_MANAGER của Tenant A
+2. User U1 có role SALES_REP (không phải PRESALES)","1. Mở chi tiết OPP-1
+2. Gửi PATCH /api/v1/opportunities/{id}/presales với presalesId = U1","OPP-1
+presalesId: U1 (SALES_REP)","1. Hệ thống từ chối với HTTP 400 Bad Request (INVALID_PRESALES_USER)
+2. presales_id của OPP-1 không bị thay đổi",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
+TC028,5. IT Outsourcing,Kiểm tra PRESALES tạo và cập nhật Requirement Brief cho Opportunity được gán (BR-OUT-01),"1. Đăng nhập bằng PRESALES
+2. Được gán vào OPP-1","1. Mở OPP-1 -> tab Requirement Brief
+2. Điền project_type, summary, scope_description, budget_min/max
+3. Nhấn Lưu","Loại: WEB
+Ngân sách: 20000 - 35000 USD","1. Lưu Requirement Brief thành công (quan hệ 1-1 với OPP-1)
+2. Giá trị tiền tệ kiểu Decimal được lưu chính xác",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC029,5. IT Outsourcing,Kiểm tra validation ngân sách: budget_min phải <= budget_max và >= 0 (BR-ACT-02),1. Đang chỉnh sửa Requirement Brief trên OPP-1,"1. Nhập budget_min = 50000 và budget_max = 30000
+2. Nhấn Lưu","budget_min: 50000
+budget_max: 30000","1. Hiển thị lỗi validation (400 Bad Request)
+2. Dữ liệu không được lưu vào DB",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC030,5. IT Outsourcing,Kiểm tra không thể tạo Delivery Handover nếu Opportunity chưa CLOSED_WON (BR-OUT-02),"1. OPP-1 đang ở stage NEGOTIATION
+2. Đã có Requirement Brief",1. Thử tạo Delivery Handover cho OPP-1 qua UI hoặc POST /api/v1/handovers,OPP-1 (stage=NEGOTIATION),"1. Thao tác bị chặn (HTTP 400/409)
+2. Thông báo lỗi nêu rõ Opportunity phải ở trạng thái CLOSED_WON",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC031,5. IT Outsourcing,Kiểm tra không thể tạo Delivery Handover nếu thiếu summary trong Requirement Brief (BR-OUT-02),"1. OPP-1 đã CLOSED_WON
+2. Chưa có Requirement Brief hoặc trường summary bị trống",1. Thử tạo Delivery Handover cho OPP-1,"OPP-1 (CLOSED_WON, thiếu Brief)","1. Thao tác bị chặn (HTTP 400/409)
+2. Thông báo lỗi yêu cầu phải có summary của Requirement Brief",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC032,5. IT Outsourcing,Kiểm tra tạo Handover thành công và luồng Delivery tiếp nhận (BR-OUT-03),"1. OPP-1 đã CLOSED_WON và có Requirement Brief
+2. Tồn tại tài khoản DELIVERY_1","1. SALES_REP tạo Handover và gán cho DELIVERY_1
+2. Đăng nhập bằng DELIVERY_1
+3. Chuyển trạng thái Handover PENDING -> IN_REVIEW -> ACCEPTED","Handover H1
+Checklist: 3 mục","1. DELIVERY_1 nhận thông báo trong ứng dụng
+2. Handover chuyển sang ACCEPTED kèm thời gian accepted_at
+3. Sales Rep & Sales Manager nhận thông báo
+4. Audit log ghi nhận các lần đổi trạng thái",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC033,5. IT Outsourcing,Kiểm tra từ chối (Reject) Handover bắt buộc nhập risks_and_notes (BR-OUT-03),"1. Handover H1 đang ở IN_REVIEW
+2. Đang đăng nhập bằng DELIVERY_1 được gán","1. Nhấn Reject khi để trống risks_and_notes
+2. Nhập lý do 'Thiếu tài liệu API spec' và xác nhận Reject",Lý do: 'Thiếu tài liệu API spec',"1. Để trống lý do bị chặn (HTTP 400)
+2. Khi có lý do, Handover chuyển trạng thái REJECTED và gửi thông báo cho Sales",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC034,5. IT Outsourcing,Kiểm tra cập nhật Checklist bàn giao trên Delivery Handover và cô lập quyền DELIVERY theo người được gán,"1. Handover H1 được gán cho DELIVERY_1
+2. Tồn tại DELIVERY_2 trong cùng Org","1. Đăng nhập bằng DELIVERY_1 và tick hoàn thành 1 mục checklist trên /handovers
+2. Đăng nhập bằng DELIVERY_2 và thử xem hoặc chuyển trạng thái H1","Handover H1
+Users: DELIVERY_1, DELIVERY_2","1. DELIVERY_1 tick thành công và lưu completed_by/completed_at
+2. DELIVERY_2 không thấy H1 trong danh sách và bị chặn 403 Forbidden nếu truy cập trực tiếp",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
+TC035,"6. Activities, KPI & Audit",Kiểm tra tạo Activity (Call/Meeting/Note) và Task gắn với Opportunity,1. Đang đăng nhập bằng SALES_REP sở hữu OPP-1,"1. Tạo Activity loại Meeting trên OPP-1
+2. Tạo Task giao cho chính mình với hạn ngày mai
+3. Đánh dấu Task hoàn thành (DONE)","Activity: Discovery Call
+Task: Gửi email follow-up","1. Activity hiển thị trên timeline của OPP-1 (lưu UTC, hiển thị giờ local)
+2. Task chuyển trạng thái TODO -> DONE và ghi nhận completed_at",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC036,"6. Activities, KPI & Audit",Kiểm tra độ chính xác của Dashboard KPI theo từng Role,"1. Org có 5 Leads, 3 Opportunities (1 Won $50k, 1 Lost, 1 Open $30k)","1. Đăng nhập bằng SALES_MANAGER xem Dashboard
+2. Đăng nhập bằng SALES_REP (chỉ sở hữu 1 deal Open $30k) xem Dashboard",Bộ dữ liệu KPI mẫu,"1. SALES_MANAGER thấy chỉ số toàn Org ($50k won, $30k open, tỉ lệ thắng 50%)
+2. SALES_REP chỉ thấy chỉ số cá nhân ($30k open)",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC037,"6. Activities, KPI & Audit",Kiểm tra tính bất biến của Audit Log: Không API nào cho phép sửa/xóa audit_logs (BR-ACT-01),"1. Đang đăng nhập bằng ORG_ADMIN
+2. Hệ thống đã có bản ghi audit_logs",1. Thử gọi PUT/PATCH/DELETE vào /api/v1/audit-logs/{id},ID bản ghi audit_log có sẵn,"1. Endpoint không tồn tại hoặc trả về 405/403
+2. Dữ liệu audit_logs còn nguyên vẹn",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-15,AI Agent (JUnit + Playwright),2026-12-17
+TC038,"6. Activities, KPI & Audit",Kiểm tra phân quyền Activity/Task theo Opportunity Data Scope,"1. SALES_REP_1 sở hữu OPP-1
+2. SALES_REP_2 cùng Tenant A không sở hữu OPP-1","1. Đăng nhập bằng SALES_REP_2
+2. Gọi GET/POST /api/v1/activities cho entityId = OPP-1","User: SALES_REP_2
+Target: OPP-1","1. Hệ thống chặn với HTTP 403 Forbidden
+2. Không đọc hoặc ghi được Activity trên deal của người khác",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
+TC039,"6. Activities, KPI & Audit",Kiểm tra Notification khi gán Presales và đánh dấu đã đọc thành công,1. SALES_MANAGER gán PRESALES_1 vào OPP-1,"1. Đăng nhập bằng PRESALES_1
+2. Gọi GET /api/v1/notifications
+3. Gọi PATCH /api/v1/notifications/{id}/read","User: PRESALES_1
+Notification: OPP_PRESALES_ASSIGNED","1. Notification mới hiển thị với read=false
+2. Sau khi đánh dấu đã đọc (204 No Content), read chuyển thành true kèm read_at",Đạt kỳ vọng qua kiểm thử tự động Backend (22/22) và Playwright (7/7),Pass,AI Agent,2026-12-16,AI Agent (JUnit + Playwright),2026-12-17
+TC040,7. Commercial (Phase 2),Kiểm tra tạo Resource Estimation tự động tính totalManDays và totalCost bằng Decimal (BR-COM-01),"1. Đã đăng nhập với SALES_REP hoặc PRESALES
+2. Tồn tại Opportunity OPP-1","1. Mở Drawer OPP-1 trên /pipeline
+2. Tạo Estimation với 20 man-days x $500 và 15 man-days x $400","BE: 20 x 500
+FE: 15 x 400","1. Lưu thành công (201 Created)
+2. Hệ thống tính đúng totalManDays = 35.00 và totalCost = 16000.00",Đạt kỳ vọng qua CommercialIntegrationTest & Playwright (commercial-core.spec.ts),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
+TC041,7. Commercial (Phase 2),Kiểm tra Quotation chỉ sửa được ở DRAFT và chỉ SALES_MANAGER/ORG_ADMIN được duyệt APPROVED (BR-COM-02),"1. Quotation Q1 được tạo từ Estimation với chiết khấu 10%
+2. Tồn tại SALES_REP và ORG_ADMIN","1. SALES_REP chuyển Q1 từ DRAFT -> SENT
+2. SALES_REP thử sửa Q1 hoặc duyệt APPROVED
+3. ORG_ADMIN duyệt Q1 -> APPROVED","Q1 (subtotal 16000, discount 10%)","1. Tổng tiền sau giảm là 14400.00
+2. Sửa Q1 sau khi SENT bị chặn 409 (QUOTATION_LOCKED)
+3. SALES_REP duyệt bị chặn 403; ORG_ADMIN duyệt thành công và ghi approved_at",Đạt kỳ vọng qua CommercialIntegrationTest & Playwright (commercial-core.spec.ts),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
+TC042,7. Commercial (Phase 2),Kiểm tra tạo Contract yêu cầu Opportunity CLOSED_WON và tổng Milestones <= contractValue (BR-COM-03),"1. OPP-1 chưa CLOSED_WON
+2. Sau đó chuyển OPP-1 sang CLOSED_WON","1. Thử tạo Contract khi OPP-1 đang mở
+2. Chuyển OPP-1 sang CLOSED_WON và tạo Contract kèm Milestone vượt contractValue
+3. Tạo Contract hợp lệ với 2 Milestones và đánh dấu PAID","Contract: $14400
+Milestones: $7200 + $7200","1. Chưa CLOSED_WON bị chặn 409 (OPPORTUNITY_NOT_WON)
+2. Milestone vượt tổng bị chặn 400 (MILESTONES_EXCEED_CONTRACT_VALUE)
+3. Hợp đồng và Milestone PAID lưu chính xác kèm paid_at",Đạt kỳ vọng qua CommercialIntegrationTest & Playwright (commercial-core.spec.ts),Pass,AI Agent,2026-12-17,AI Agent (JUnit + Playwright),2026-12-17
+TC043,8. File Attachments (Phase 2),Kiểm tra upload và tải xuống file đính kèm (PDF) vào Requirement Brief / Quotation / Contract trên S3/MinIO,1. Đã đăng nhập và tồn tại Requirement Brief / Quotation / Contract thuộc Tenant A,"1. Upload file scope-brief.pdf qua POST /api/v1/attachments?entityType=REQUIREMENT_BRIEF&entityId={id}
+2. Tải xuống qua GET /api/v1/attachments/{attachmentId}/download",File: scope-brief.pdf,"1. Trả về 201 Created
+2. storage_key bắt đầu bằng {tenantId}/requirement_brief/{id}/
+3. Download trả về đúng nội dung bytes với header Content-Disposition: attachment",Đạt kỳ vọng qua AttachmentIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC044,8. File Attachments (Phase 2),Kiểm tra chặn upload file định dạng nguy hiểm (.exe/.sh/.html) hoặc vượt quá 10MB,1. Đã đăng nhập vào Tenant A và có entityId hợp lệ,1. Thử upload file malware.exe qua POST /api/v1/attachments,File: malware.exe,"1. Bị từ chối với HTTP 400 Bad Request (UNSUPPORTED_FILE_TYPE)
+2. Không lưu record DB hay object trên MinIO",Đạt kỳ vọng qua AttachmentIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC045,9. Email Worker (Phase 2),Kiểm tra Outbox Pattern gửi email mời thành viên (INVITATION_CREATED) và duyệt báo giá (QUOTATION_APPROVED),"1. Đã đăng nhập ORG_ADMIN tại Tenant A
+2. Tồn tại Quotation ở trạng thái SENT của SALES_REP","1. Tạo lời mời thành viên mới qua InvitationService
+2. Duyệt Quotation -> APPROVED
+3. Chạy EmailOutboxRelayWorker.relayForTenant(tenantA)","Invite: rep@alpha.test
+Quotation: SENT -> APPROVED","1. Sinh 2 bản ghi email_outbox trạng thái PENDING chứa link /invite?token=... và thông báo duyệt báo giá
+2. Relay worker gửi qua EmailSenderPort và cập nhật status=SENT kèm sent_at",Đạt kỳ vọng qua EmailOutboxIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC046,9. Email Worker (Phase 2),Kiểm tra DueReminderWorker nhắc hạn Task (<=24h) và Contract Milestone sắp đến hạn kèm idempotency,"1. Tồn tại Task chưa DONE có due_at trong 6h tới
+2. Tồn tại Milestone chưa PAID có due_date là hôm nay","1. Chạy DueReminderWorker.scanTenant(tenantA) lần 1
+2. Chạy DueReminderWorker.scanTenant(tenantA) lần 2 trong cùng ngày
+3. Chạy EmailOutboxRelayWorker.relayForTenant(tenantA)","Task due <=24h
+Milestone due today","1. Lần 1 enqueue đúng 2 email TASK_DUE_REMINDER và MILESTONE_DUE_REMINDER
+2. Lần 2 không tạo bản ghi trùng nhờ UNIQUE (tenant_id, dedup_key)
+3. Relay gửi đủ email và chuyển status=SENT",Đạt kỳ vọng qua EmailOutboxIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC047,10. Multi-org & Custom Pipeline (Phase 2),Kiểm tra Multi-org Switcher liệt kê đủ tổ chức và chuyển nhanh tenant cấp đúng role mới,"1. User A là ORG_ADMIN tại Org 1 và được mời làm SALES_REP tại Org 2
+2. Tồn tại Org 3 mà User A không thuộc về","1. Gọi GET /api/v1/auth/organizations
+2. Gọi POST /api/v1/auth/switch-tenant sang Org 2
+3. Thử gọi switch-tenant sang Org 3",User A thuộc Org 1 & Org 2,"1. Trả về đúng 2 tổ chức (Org 1 current=true)
+2. Chuyển sang Org 2 thành công với role=SALES_REP và cookie JWT mới
+3. Chuyển sang Org 3 bị chặn 403 Forbidden (TENANT_ACCESS_DENIED)",Đạt kỳ vọng qua MultiOrgAndCustomPipelineIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC048,10. Multi-org & Custom Pipeline (Phase 2),"Kiểm tra tùy biến Pipeline Stages (tạo, sửa, reorder không đụng unique position, bảo vệ stage hệ thống/đang dùng)",1. Đã đăng nhập ORG_ADMIN tại Org 1,"1. Tạo stage Technical Review (40%), sửa thành Solution Review (45%), reorder lên vị trí #1
+2. Thử xóa Closed Won và thử xóa stage đang có Opportunity
+3. Chuyển Opportunity sang stage khác rồi xóa stage trống",Stage: Technical Review -> Solution Review,"1. Tạo/sửa/reorder thành công không lỗi uq_pipeline_stages_tenant_pos
+2. Xóa Closed Won bị chặn 409 (SYSTEM_STAGE_LOCKED), xóa stage đang dùng bị chặn 409 (STAGE_IN_USE)
+3. Xóa stage trống thành công và đánh lại thứ tự liên tục",Đạt kỳ vọng qua MultiOrgAndCustomPipelineIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
+TC049,11. Advanced Analytics (Phase 2),"Kiểm tra tính toán Revenue Forecast theo tháng (Weighted Pipeline + Milestone), Stage Breakdown, Loss Reason Analysis và Leaderboard","1. Đã đăng nhập ORG_ADMIN tại Tenant A
+2. Có Open Deal (Negotiation 75%, $10,000), Won Deal ($20,000) + Contract ($8,000 Paid + $12,000 Planned), và Lost Deal (Budget cut)","1. Gọi GET /api/v1/reports/analytics?months=6
+2. Thử gọi GET /api/v1/reports/analytics?months=2",months=6 / months=2,"1. weightedPipelineValue=$7,500, collectedRevenue=$8,000, pendingMilestoneRevenue=$12,000, winRate=50%
+2. monthlyForecast trả về đủ 6 tháng với totalExpected tháng kế tiếp =$19,500
+3. lossReasons ghi nhận 'Budget cut' (100%)
+4. months=2 bị từ chối 400 Bad Request",Đạt kỳ vọng qua AdvancedAnalyticsIntegrationTest,Pass,AI Agent,2026-12-17,AI Agent (JUnit),2026-12-17
