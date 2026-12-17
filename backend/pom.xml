@@ -80,6 +80,16 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Async Email & Messaging (RabbitMQ + SMTP) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Object Storage (S3 / MinIO) -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>

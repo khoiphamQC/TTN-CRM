@@ -1,5 +1,6 @@
 package com.ttncrm.tenancy.application;
 
+import com.ttncrm.notification.application.EmailOutboxService;
 import com.ttncrm.shared.exception.ApiException;
 import com.ttncrm.shared.security.TokenUtil;
 import com.ttncrm.shared.tenancy.TenantContext;
@@ -31,15 +32,18 @@ public class InvitationService {
     private final TenantInvitationRepository invitationRepository;
     private final InvitationLookupRepository lookupRepository;
     private final MemberQueryRepository memberQueryRepository;
+    private final EmailOutboxService emailOutboxService;
 
     public InvitationService(
             TenantInvitationRepository invitationRepository,
             InvitationLookupRepository lookupRepository,
-            MemberQueryRepository memberQueryRepository
+            MemberQueryRepository memberQueryRepository,
+            EmailOutboxService emailOutboxService
     ) {
         this.invitationRepository = invitationRepository;
         this.lookupRepository = lookupRepository;
         this.memberQueryRepository = memberQueryRepository;
+        this.emailOutboxService = emailOutboxService;
     }
 
     @Transactional(readOnly = true)
@@ -84,6 +88,10 @@ public class InvitationService {
                 principal.userId(),
                 expiresAt
         ));
+
+        emailOutboxService.enqueueInvitation(
+                principal.tenantId(), entity.getId(), entity.getEmail(), entity.getRole().name(), rawToken
+        );
 
         return new CreatedInvitation(entity.getId(), entity.getEmail(), entity.getRole(), entity.getExpiresAt(), rawToken);
     }

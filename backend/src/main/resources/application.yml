@@ -35,6 +35,25 @@ spring:
     password: ${TTNCRM_MIGRATOR_DB_PASSWORD:migrator_dev_only}
     locations: classpath:db/migration
 
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:ttncrm_mq}
+    password: ${SPRING_RABBITMQ_PASSWORD:mq_dev_only}
+    listener:
+      simple:
+        auto-startup: ${TTNCRM_RABBITMQ_ENABLED:false}
+
+  mail:
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: ${SPRING_MAIL_PORT:1025}
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
 app:
   jwt:
     secret: ${TTNCRM_JWT_SECRET:dev-only-jwt-secret-change-in-production-minimum-32-chars}
@@ -51,8 +70,21 @@ app:
     access-key: ${TTNCRM_STORAGE_ACCESS_KEY:ttncrm_minio}
     secret-key: ${TTNCRM_STORAGE_SECRET_KEY:minio_dev_only}
     max-file-size-bytes: 10485760
+  email:
+    rabbitmq-enabled: ${TTNCRM_RABBITMQ_ENABLED:false}
+    smtp-enabled: ${TTNCRM_MAIL_ENABLED:false}
+    scheduler-enabled: ${TTNCRM_EMAIL_SCHEDULER_ENABLED:false}
+    from-address: ${TTNCRM_MAIL_FROM:no-reply@ttncrm.local}
+    frontend-base-url: ${TTNCRM_FRONTEND_BASE_URL:http://localhost:3000}
+    relay-poll-ms: 5000
+    reminder-poll-ms: 300000
 
 management:
+  health:
+    rabbit:
+      enabled: ${TTNCRM_RABBITMQ_ENABLED:false}
+    mail:
+      enabled: ${TTNCRM_MAIL_ENABLED:false}
   endpoints:
     web:
       exposure:
