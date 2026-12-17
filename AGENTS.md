@@ -160,8 +160,8 @@ Ngoài vai trò cốt lõi là Software Engineer, Agent chủ động kích ho�
 
 ### Commands (Local Development & Verification)
 ```bash
-# Database (PostgreSQL 16 + init roles)
-podman compose up -d
+# Infra lúc dev (PostgreSQL 16 + MinIO)
+podman compose up -d postgres minio
 
 # Backend (Java 21 + Spring Boot + Flyway) — chạy trong container JDK 21 nếu host chỉ có JRE
 podman run --rm --network host -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" -w /app docker.io/library/eclipse-temurin:21-jdk ./mvnw test
@@ -171,6 +171,8 @@ podman run --rm --network host -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:
 cd frontend && npm run dev
 cd frontend && npx tsc --noEmit && npm run lint && npm run build
 ```
+
+> **Nguyên tắc Docker lúc Dev:** Khi đang phát triển và kiểm thử, chỉ chạy các service hạ tầng (`postgres`, `minio`) bằng Docker; chạy code và test Backend/Frontend trực tiếp bằng `./mvnw` và `npm`. **Không** tự ý chạy `podman compose up -d --build` lặp lại nhiều lần — chỉ build full Docker 1 lần cuối khi chốt tính năng hoặc khi người dùng yêu cầu.
 
 ### 8.1. Ngôn ngữ
 - **Tài liệu nghiệp vụ, kiến trúc, trao đổi với người dùng:** Tiếng Việt (giữ nguyên thuật ngữ chuyên ngành tiếng Anh phổ biến).
