@@ -27,6 +27,25 @@
 
 ---
 
+## Giao diện thực tế
+
+<p align="center">
+  <img src="./docs/assets/screen-dashboard.png" alt="TTNCRM Dashboard KPI" width="100%" />
+</p>
+
+<details>
+  <summary>Xem thêm màn hình Sales Pipeline Kanban & Delivery Handovers</summary>
+  <br />
+  <p align="center">
+    <img src="./docs/assets/screen-pipeline.png" alt="Sales Pipeline Kanban" width="100%" />
+  </p>
+  <p align="center">
+    <img src="./docs/assets/screen-handovers.png" alt="Delivery Handovers" width="100%" />
+  </p>
+</details>
+
+---
+
 ## Tại sao cần TTNCRM?
 
 Các CRM phổ thông thường dừng lại ở bước chốt hợp đồng, khiến doanh nghiệp **IT Outsourcing** bị đứt gãy thông tin giữa **Sales**, **Presales** và **Delivery**.
