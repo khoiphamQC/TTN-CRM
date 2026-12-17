@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
+  BarChart3,
   Bell,
   Briefcase,
   Building2,
@@ -39,7 +40,10 @@ interface NavItem {
 const navGroups: { title: string; items: NavItem[] }[] = [
   {
     title: "Tổng quan",
-    items: [{ label: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
+    items: [
+      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Analytics", href: "/analytics", icon: BarChart3 },
+    ],
   },
   {
     title: "CRM & Sales",

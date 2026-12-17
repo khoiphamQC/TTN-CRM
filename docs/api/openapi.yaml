@@ -453,6 +453,26 @@ paths:
       responses:
         "200":
           description: Dashboard KPI summary
+  /api/v1/reports/analytics:
+    get:
+      summary: Get role-scoped & tenant-scoped advanced analytics (revenue forecast, stage breakdown, loss reasons, sales rep leaderboard)
+      tags: [Reporting]
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: months
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 3
+            maximum: 12
+            default: 6
+      responses:
+        "200":
+          description: Advanced analytics payload
+        "400":
+          description: Invalid forecast months range (must be 3..12)
   /api/v1/opportunities/{opportunityId}/estimations:
     get:
       summary: List resource estimations for an opportunity
