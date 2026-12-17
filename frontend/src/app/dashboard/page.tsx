@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock } from "lucide-react";
 import { useCurrentUser, useLogout } from "@/features/auth/use-auth";
+import { useDashboardSummary } from "@/features/outsourcing/use-outsourcing";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,19 +31,28 @@ const workspaceChecklist = [
   },
   {
     step: "Mời thành viên Sales, Presales & Delivery",
-    detail: "Sẽ mở ở Slice 2 thông qua Invite Link 7 ngày.",
-    done: false,
+    detail: "Đã kích hoạt qua Invite Link 7 ngày và phân quyền 5 roles.",
+    done: true,
   },
   {
     step: "Tiếp nhận Lead & tạo Requirement Brief",
-    detail: "Sẽ mở ở Slice 3–5 cho luồng CRM và Sales-to-Delivery Handover.",
-    done: false,
+    detail: "Đã mở khóa toàn bộ luồng CRM, Pipeline Kanban và Delivery Handover.",
+    done: true,
   },
 ];
+
+function formatCurrency(value: number) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(value);
+}
 
 export default function DashboardPage() {
   const router = useRouter();
   const { data, isLoading, isError } = useCurrentUser();
+  const { data: summary, isLoading: summaryLoading } = useDashboardSummary(Boolean(data));
   const logout = useLogout();
 
   useEffect(() => {
@@ -104,23 +114,27 @@ export default function DashboardPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-xs font-medium text-slate-500">Giá trị Pipeline mở</p>
           <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
-            $0.00
+            {summaryLoading ? "..." : formatCurrency(summary?.openPipelineValue ?? 0)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Chưa có Opportunity</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {summary?.openDealsCount ?? 0} deals đang mở · Win rate {summary?.winRatePercent ?? 0}%
+          </p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-xs font-medium text-slate-500">Leads đang xử lý</p>
           <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
-            0
+            {summaryLoading ? "..." : summary?.openLeadsCount ?? 0}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Mở khóa ở Slice 3</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Closed Won: {formatCurrency(summary?.wonDealsValue ?? 0)} ({summary?.wonDealsCount ?? 0} deals)
+          </p>
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-xs font-medium text-slate-500">Pipeline Stages</p>
           <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
-            6
+            {summary?.pipelineStagesCount ?? 6}
           </p>
           <p className="mt-1 text-xs text-slate-500">Đã seed mặc định</p>
         </div>
@@ -128,9 +142,11 @@ export default function DashboardPage() {
         <div className="rounded-xl border border-slate-200 bg-white p-4">
           <p className="text-xs font-medium text-slate-500">Delivery Handovers</p>
           <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
-            0
+            {summaryLoading ? "..." : (summary?.activeHandoversCount ?? 0) + (summary?.acceptedHandoversCount ?? 0)}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Mở khóa ở Slice 5</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {summary?.activeHandoversCount ?? 0} đang chờ · {summary?.acceptedHandoversCount ?? 0} đã nhận
+          </p>
         </div>
       </section>
 

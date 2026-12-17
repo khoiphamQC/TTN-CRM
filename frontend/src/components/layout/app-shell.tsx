@@ -43,7 +43,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
   {
     title: "IT Outsourcing",
     items: [
-      { label: "Delivery Handovers", href: "/handovers", icon: ClipboardCheck, upcoming: true },
+      { label: "Delivery Handovers", href: "/handovers", icon: ClipboardCheck },
     ],
   },
   {
