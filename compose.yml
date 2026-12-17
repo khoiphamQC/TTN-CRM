@@ -1,4 +1,4 @@
-# TTNCRM — Local Development Infrastructure (PostgreSQL 16)
+# TTNCRM — Full Stack Docker / Podman Compose (PostgreSQL 16 + Spring Boot + Next.js)
 services:
   postgres:
     image: docker.io/library/postgres:16-alpine
@@ -18,6 +18,48 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ttncrm-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      TTNCRM_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ttncrm}
+      TTNCRM_APP_DB_USER: ${TTNCRM_APP_DB_USER:-ttncrm_app}
+      TTNCRM_APP_DB_PASSWORD: ${TTNCRM_APP_DB_PASSWORD:-app_dev_only}
+      TTNCRM_MIGRATOR_DB_USER: ${TTNCRM_MIGRATOR_DB_USER:-ttncrm_migrator}
+      TTNCRM_MIGRATOR_DB_PASSWORD: ${TTNCRM_MIGRATOR_DB_PASSWORD:-migrator_dev_only}
+      TTNCRM_JWT_SECRET: ${TTNCRM_JWT_SECRET:-dev-only-jwt-secret-change-in-production-minimum-32-chars}
+      TTNCRM_COOKIE_SECURE: ${TTNCRM_COOKIE_SECURE:-false}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        BACKEND_INTERNAL_URL: http://backend:8080
+    container_name: ttncrm-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8080
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
 
 volumes:
   ttncrm_pgdata:
