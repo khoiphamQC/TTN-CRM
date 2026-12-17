@@ -1,32 +1,44 @@
-<p align="center">
-  <img src="./docs/assets/ttncrm-logo.svg" width="76" alt="TTNCRM logo" />
-</p>
+<div align="center">
+  <img src="./docs/assets/ttncrm-logo.svg" width="84" alt="TTNCRM logo" />
+  <h1>TTNCRM</h1>
+  <p>
+    <strong>Enterprise Hybrid SaaS CRM dành cho IT Outsourcing & Software House</strong><br />
+    Quản lý khép kín từ tiếp nhận <strong>Lead</strong>, khảo sát <strong>Requirement Brief</strong> đến bàn giao <strong>Delivery Handover</strong>.
+  </p>
 
-<h2 align="center">TTNCRM — Enterprise IT Outsourcing CRM</h2>
+  <p>
+    <a href="https://github.com/khoiphamQC/TTN-CRM/actions/workflows/ci.yml">
+      <img src="https://github.com/khoiphamQC/TTN-CRM/actions/workflows/ci.yml/badge.svg" alt="CI Status" />
+    </a>
+    <img src="https://img.shields.io/badge/Java-21_LTS-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21" />
+    <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/PostgreSQL-16_RLS-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16 RLS" />
+  </p>
 
-<p align="center">
-  Quản lý trọn vòng đời kinh doanh phần mềm từ <strong>Lead</strong>, <strong>Requirement Brief</strong> đến <strong>Sales-to-Delivery Handover</strong>.
-</p>
+  <p>
+    <a href="./docs/product/PRODUCT_SCOPE.md">Product Scope</a> ·
+    <a href="./docs/business/BUSINESS_RULES.md">Business Rules</a> ·
+    <a href="./docs/architecture/DATABASE_DESIGN.md">Database Design</a> ·
+    <a href="./docs/architecture/MULTI_TENANCY_DESIGN.md">Multi-Tenancy RLS</a> ·
+    <a href="./docs/api/openapi.yaml">OpenAPI</a> ·
+    <a href="./docs/testing/TEST_CASES.csv">Test Cases</a>
+  </p>
+</div>
 
-<p align="center">
-  <a href="./docs/product/PRODUCT_SCOPE.md">Product Scope</a> ·
-  <a href="./docs/business/BUSINESS_RULES.md">Business Rules</a> ·
-  <a href="./docs/architecture/DATABASE_DESIGN.md">Database Design</a> ·
-  <a href="./docs/architecture/MULTI_TENANCY_DESIGN.md">Multi-Tenancy RLS</a> ·
-  <a href="./docs/api/openapi.yaml">OpenAPI</a> ·
-  <a href="./docs/testing/TEST_CASES.csv">Test Cases</a>
-</p>
+---
 
-<br />
+## Tại sao cần TTNCRM?
 
-# Why TTNCRM
+Các CRM phổ thông thường dừng lại ở bước chốt hợp đồng, khiến doanh nghiệp **IT Outsourcing** bị đứt gãy thông tin giữa **Sales**, **Presales** và **Delivery**.
 
-Các CRM phổ thông dừng lại ở bước chốt đơn, khiến doanh nghiệp **IT Outsourcing & Software House** bị đứt gãy thông tin giữa **Sales, Presales và Delivery**.  
-**TTNCRM** chuẩn hóa toàn bộ quy trình trên một nền tảng **Hybrid SaaS Multi-Tenant**: cô lập dữ liệu chặt chẽ bằng **PostgreSQL Row-Level Security (RLS)**, phân quyền theo 5 vai trò thực chiến và gắn liền `Requirement Brief` với `Sales-to-Delivery Handover`.
+**TTNCRM** giải quyết bài toán này trên một kiến trúc **Multi-Tenant Fail-Closed**:
+- **Dây chuyền khép kín:** `Lead` → `Convert (Account + Contact + Deal)` → `Pipeline Kanban` → `Requirement Brief` → `Delivery Handover`.
+- **Cô lập dữ liệu tuyệt đối:** PostgreSQL `FORCE ROW LEVEL SECURITY` kết hợp tách DB role `ttncrm_app` (`NOBYPASSRLS`).
+- **Phân quyền thực chiến 5 Roles:** `ORG_ADMIN`, `SALES_MANAGER`, `SALES_REP`, `PRESALES`, `DELIVERY`.
 
-<br />
+---
 
-# Architecture
+## Kiến trúc hệ thống
 
 ```mermaid
 flowchart LR
@@ -34,32 +46,28 @@ flowchart LR
     API -->|SET LOCAL app.current_tenant_id| DB[("PostgreSQL 16\nFlyway V1–V7 + FORCE RLS")]
 ```
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>Multi-Tenancy Fail-Closed</strong><br />
-      Xác thực JWT + HTTP-only Cookie; tách DB role <code>ttncrm_migrator</code> và <code>ttncrm_app</code> (<code>NOBYPASSRLS</code>) với <code>FORCE ROW LEVEL SECURITY</code>.
-    </td>
-    <td width="50%" valign="top">
-      <strong>Core Modular Monolith</strong><br />
-      Java 21 + Spring Boot giữ ACID transaction cho nghiệp vụ lõi; tách Satellite Services (Email/AI) có kiểm soát ở Phase 2+.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>RBAC 5 Vai trò cố định</strong><br />
-      <code>ORG_ADMIN</code>, <code>SALES_MANAGER</code>, <code>SALES_REP</code>, <code>PRESALES</code>, <code>DELIVERY</code> với data scope rõ ràng.
-    </td>
-    <td width="50%" valign="top">
-      <strong>IT Outsourcing Core</strong><br />
-      Convert Lead atomic, 6 Pipeline Stages mặc định, <code>Requirement Brief</code> và quy trình bàn giao <code>Delivery Handover</code>.
-    </td>
-  </tr>
-</table>
+| Nền tảng cốt lõi | Đặc tả kỹ thuật |
+|---|---|
+| **Multi-Tenancy Fail-Closed** | Xác thực JWT + HTTP-only Cookie; cô lập mọi bảng theo `tenant_id` qua `FORCE ROW LEVEL SECURITY`. |
+| **Modular Monolith (Java 21)** | Tách rõ ranh giới `identity`, `tenancy`, `crm`, `sales`, `activities`, `outsourcing`, `notification`, `reporting`. |
+| **IT Outsourcing Workflow** | Convert Lead atomic, 6 Pipeline Stages mặc định, `Requirement Brief` 1-1 và quy trình `Delivery Handover`. |
+| **Quality & Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests, TypeScript strict, ESLint và GitHub Actions CI. |
 
-<br />
+---
 
-# Quickstart
+## Tech Stack
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,java,spring,hibernate,postgres,docker,githubactions&perline=10" alt="TTNCRM Tech Stack" />
+</p>
+
+- **Frontend:** Next.js 16, React, TypeScript (`strict`), Tailwind CSS, TanStack Query, React Hook Form, Zod
+- **Backend:** Java 21 LTS, Spring Boot 3.4, Spring Security (JWT), Spring Data JPA / Hibernate, Flyway, OpenAPI
+- **Data & DevOps:** PostgreSQL 16 (`FORCE RLS`), Podman / Docker Compose, GitHub Actions
+
+---
+
+## Chạy nhanh trên máy local
 
 ### 1. Database (PostgreSQL 16)
 ```bash
@@ -68,24 +76,30 @@ podman compose up -d
 
 ### 2. Backend (Spring Boot — `:8080`)
 ```bash
-# Chạy trực tiếp nếu máy có JDK 21:
 cd backend && ./mvnw spring-boot:run
+```
 
-# Hoặc chạy qua container JDK 21 (khi host chỉ có JRE):
+<details>
+<summary>Chạy Backend bằng container JDK 21 (nếu máy chỉ cài JRE)</summary>
+
+```bash
 podman run --rm --network host \
   -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" \
   -w /app docker.io/library/eclipse-temurin:21-jdk ./mvnw spring-boot:run
 ```
 
+</details>
+
 ### 3. Frontend (Next.js — `:3000`)
 ```bash
 cd frontend && npm install && npm run dev
 ```
-Mở ứng dụng tại **http://localhost:3000** và Swagger UI tại **http://localhost:8080/swagger-ui.html**.
 
-<br />
+Mở ứng dụng tại **http://localhost:3000** và tài liệu API tại **http://localhost:8080/swagger-ui.html**.
 
-# Verification
+---
+
+## Kiểm thử (Verification)
 
 ```bash
 # Backend Unit & PostgreSQL RLS Integration Tests
@@ -94,13 +108,3 @@ cd backend && TTNCRM_IT_ENABLED=true ./mvnw test
 # Frontend Typecheck, Lint & Production Build
 cd frontend && npx next typegen && npx tsc --noEmit && npm run lint && npm run build
 ```
-
-<br />
-
-# Tech Stack
-
-| Lớp | Công nghệ |
-|---|---|
-| **Frontend** | Next.js 16, React, TypeScript (`strict`), Tailwind CSS, TanStack Query, React Hook Form, Zod |
-| **Backend** | Java 21 LTS, Spring Boot 3.4, Spring Security (JWT), Spring Data JPA, Flyway, OpenAPI |
-| **Data & CI** | PostgreSQL 16 (RLS), Podman / Docker Compose, GitHub Actions |
