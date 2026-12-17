@@ -89,6 +89,17 @@ public class PipelineStageEntity {
         return closedWon;
     }
 
+    public void updateDetails(String name, int probability) {
+        this.name = name;
+        if (!this.closedWon && !this.closedLost) {
+            this.probability = probability;
+        }
+    }
+
+    public void updatePosition(int position) {
+        this.position = position;
+    }
+
     public boolean isClosedLost() {
         return closedLost;
     }

@@ -27,6 +27,72 @@ export function usePipelineStages(enabled = true) {
   });
 }
 
+export function useCreatePipelineStage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { name: string; probability: number }) => {
+      const data = await apiFetch<unknown>("/api/v1/pipeline-stages", {
+        method: "POST",
+        body: JSON.stringify(input),
+      });
+      return pipelineStageSchema.parse(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: STAGES_KEY });
+      queryClient.invalidateQueries({ queryKey: OPPS_KEY });
+    },
+  });
+}
+
+export function useUpdatePipelineStage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { stageId: string; name: string; probability: number }) => {
+      const data = await apiFetch<unknown>(`/api/v1/pipeline-stages/${input.stageId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ name: input.name, probability: input.probability }),
+      });
+      return pipelineStageSchema.parse(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: STAGES_KEY });
+      queryClient.invalidateQueries({ queryKey: OPPS_KEY });
+    },
+  });
+}
+
+export function useReorderPipelineStages() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (stageIds: string[]) => {
+      const data = await apiFetch<unknown>("/api/v1/pipeline-stages/reorder", {
+        method: "PUT",
+        body: JSON.stringify({ stageIds }),
+      });
+      return z.array(pipelineStageSchema).parse(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: STAGES_KEY });
+      queryClient.invalidateQueries({ queryKey: OPPS_KEY });
+    },
+  });
+}
+
+export function useDeletePipelineStage() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (stageId: string) => {
+      await apiFetch<void>(`/api/v1/pipeline-stages/${stageId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: STAGES_KEY });
+      queryClient.invalidateQueries({ queryKey: OPPS_KEY });
+    },
+  });
+}
+
 export function useOpportunities(q?: string, enabled = true) {
   return useQuery({
     queryKey: [...OPPS_KEY, q ?? ""],

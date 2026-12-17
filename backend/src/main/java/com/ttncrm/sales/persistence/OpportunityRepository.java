@@ -10,4 +10,6 @@ public interface OpportunityRepository extends JpaRepository<OpportunityEntity, 
     List<OpportunityEntity> findAllByDeletedAtIsNullOrderByCreatedAtDesc();
 
     Optional<OpportunityEntity> findByIdAndTenantIdAndDeletedAtIsNull(UUID id, UUID tenantId);
+
+    boolean existsByTenantIdAndStageId(UUID tenantId, UUID stageId);
 }

@@ -7,6 +7,8 @@ import {
   Bell,
   Briefcase,
   Building2,
+  Check,
+  ChevronsUpDown,
   ClipboardCheck,
   FileText,
   Kanban,
@@ -18,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import type { AuthResponse } from "@/features/auth/schemas";
+import { useOrganizations, useSwitchTenant } from "@/features/auth/use-auth";
 import {
   useMarkNotificationRead,
   useNotifications,
@@ -76,6 +79,10 @@ export function AppShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [orgMenuOpen, setOrgMenuOpen] = useState(false);
+  const { data: organizations = [] } = useOrganizations(true);
+  const switchTenant = useSwitchTenant();
+  const hasMultipleOrgs = organizations.length > 1;
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-slate-900 px-3.5 py-5 text-slate-100">
@@ -90,13 +97,63 @@ export function AppShell({
           TTNCRM
         </Link>
 
-        <div className="mt-4 flex items-center justify-between gap-2 rounded-lg bg-slate-800/90 px-3 py-2">
-          <span className="truncate text-xs font-semibold text-slate-100">
-            {session.tenant.name}
-          </span>
-          <span className="shrink-0 rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
-            {session.role}
-          </span>
+        <div className="relative mt-4">
+          <button
+            type="button"
+            disabled={!hasMultipleOrgs || switchTenant.isPending}
+            onClick={() => hasMultipleOrgs && setOrgMenuOpen((prev) => !prev)}
+            className={cn(
+              "flex w-full items-center justify-between gap-2 rounded-lg bg-slate-800/90 px-3 py-2 text-left transition-colors",
+              hasMultipleOrgs && "cursor-pointer hover:bg-slate-800"
+            )}
+            aria-label="Chuyển đổi Organization"
+            aria-expanded={orgMenuOpen}
+          >
+            <span className="truncate text-xs font-semibold text-slate-100">
+              {session.tenant.name}
+            </span>
+            <div className="flex shrink-0 items-center gap-1">
+              <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-medium text-slate-300">
+                {session.role}
+              </span>
+              {hasMultipleOrgs && (
+                <ChevronsUpDown className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              )}
+            </div>
+          </button>
+
+          {orgMenuOpen && hasMultipleOrgs && (
+            <div className="absolute left-0 right-0 z-40 mt-1.5 rounded-lg border border-slate-700 bg-slate-900 p-1 shadow-xl">
+              <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Chuyển Organization
+              </p>
+              {organizations.map((org) => (
+                <button
+                  key={org.tenantId}
+                  type="button"
+                  disabled={org.current || switchTenant.isPending}
+                  onClick={() => {
+                    setOrgMenuOpen(false);
+                    if (!org.current) {
+                      switchTenant.mutate(org.tenantId);
+                    }
+                  }}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors",
+                    org.current
+                      ? "bg-slate-800 text-white"
+                      : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
+                  )}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{org.tenantName}</p>
+                    <p className="text-[10px] text-slate-400">{org.role}</p>
+                  </div>
+                  {org.current && <Check className="h-3.5 w-3.5 shrink-0 text-blue-400" />}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

@@ -17,6 +17,7 @@ import {
   Phone,
   Plus,
   Search,
+  SlidersHorizontal,
   UserCheck,
   Users,
   X,
@@ -40,6 +41,7 @@ import {
   useTransitionQuotation,
 } from "@/features/commercial/use-commercial";
 import { AttachmentSection } from "@/components/attachments/attachment-section";
+import { ManageStagesModal } from "@/components/pipeline/manage-stages-modal";
 import {
   createActivitySchema,
   createOpportunitySchema,
@@ -117,6 +119,7 @@ export default function PipelinePage() {
   const [search, setSearch] = useState("");
   const [selectedOppId, setSelectedOppId] = useState<string | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showStagesModal, setShowStagesModal] = useState(false);
   const [lostModalTarget, setLostModalTarget] = useState<{ opp: Opportunity; stage: PipelineStage } | null>(null);
   const [lostReasonInput, setLostReasonInput] = useState("");
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
@@ -263,6 +266,12 @@ export default function PipelinePage() {
                 Danh sách
               </button>
             </div>
+            {canManageTeam && (
+              <Button variant="secondary" onClick={() => setShowStagesModal(true)}>
+                <SlidersHorizontal className="mr-1.5 h-4 w-4" />
+                Cấu hình Stages
+              </Button>
+            )}
             {canEditDeals && (
               <Button onClick={() => setShowCreateModal(true)}>
                 <Plus className="mr-1.5 h-4 w-4" />
@@ -549,6 +558,12 @@ export default function PipelinePage() {
             </div>
           </div>
         </div>
+      )}
+      {showStagesModal && (
+        <ManageStagesModal
+          stages={stages}
+          onClose={() => setShowStagesModal(false)}
+        />
       )}
     </AppShell>
   );

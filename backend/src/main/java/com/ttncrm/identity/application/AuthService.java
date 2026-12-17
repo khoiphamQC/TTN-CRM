@@ -7,6 +7,7 @@ import com.ttncrm.identity.persistence.RefreshTokenRepository;
 import com.ttncrm.identity.persistence.UserRepository;
 import com.ttncrm.identity.web.AuthDtos.AuthResponse;
 import com.ttncrm.identity.web.AuthDtos.LoginRequest;
+import com.ttncrm.identity.web.AuthDtos.OrganizationMembershipResponse;
 import com.ttncrm.identity.web.AuthDtos.SignupRequest;
 import com.ttncrm.identity.web.AuthDtos.TenantSummary;
 import com.ttncrm.identity.web.AuthDtos.UserSummary;
@@ -19,6 +20,7 @@ import com.ttncrm.shared.tenancy.TenantContext;
 import com.ttncrm.tenancy.application.TenantProvisioningService;
 import com.ttncrm.tenancy.domain.Role;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -152,6 +154,48 @@ public class AuthService {
                 new UserSummary(user.getId(), user.getFullName(), user.getEmail()),
                 new TenantSummary(tenant.id(), tenant.name(), tenant.slug()),
                 principal.role()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrganizationMembershipResponse> listOrganizations(TenantContext.TenantPrincipal principal) {
+        return membershipLookupRepository.findAllMemberships(principal.userId()).stream()
+                .map(m -> new OrganizationMembershipResponse(
+                        m.tenantId(),
+                        m.tenantName(),
+                        m.tenantSlug(),
+                        m.role(),
+                        m.tenantId().equals(principal.tenantId())
+                ))
+                .toList();
+    }
+
+    @Transactional
+    public AuthSessionResult switchTenant(
+            TenantContext.TenantPrincipal principal,
+            UUID targetTenantId,
+            String currentRefreshToken
+    ) {
+        UserEntity user = userRepository.findById(principal.userId())
+                .filter(u -> "ACTIVE".equals(u.getStatus()))
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "USER_INACTIVE", "User is not active"));
+
+        var membership = membershipLookupRepository.findMembershipInTenant(principal.userId(), targetTenantId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.FORBIDDEN,
+                        "TENANT_ACCESS_DENIED",
+                        "Bạn không có quyền truy cập vào Organization này"
+                ));
+
+        if (currentRefreshToken != null && !currentRefreshToken.isBlank()) {
+            refreshTokenRepository.findByTokenHash(TokenUtil.sha256Hex(currentRefreshToken))
+                    .ifPresent(token -> token.revoke(Instant.now()));
+        }
+
+        return issueSession(
+                user,
+                new TenantSummary(membership.tenantId(), membership.tenantName(), membership.tenantSlug()),
+                membership.role()
         );
     }
 

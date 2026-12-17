@@ -3,12 +3,15 @@ package com.ttncrm.identity.web;
 import com.ttncrm.identity.application.AuthService;
 import com.ttncrm.identity.web.AuthDtos.AuthResponse;
 import com.ttncrm.identity.web.AuthDtos.LoginRequest;
+import com.ttncrm.identity.web.AuthDtos.OrganizationMembershipResponse;
 import com.ttncrm.identity.web.AuthDtos.SignupRequest;
+import com.ttncrm.identity.web.AuthDtos.SwitchTenantRequest;
 import com.ttncrm.shared.exception.ApiException;
 import com.ttncrm.shared.security.JwtAuthenticationFilter;
 import com.ttncrm.shared.tenancy.TenantContext;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -75,5 +78,25 @@ public class AuthController {
         var principal = TenantContext.get()
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required"));
         return ResponseEntity.ok(authService.me(principal));
+    }
+
+    @GetMapping("/organizations")
+    public ResponseEntity<List<OrganizationMembershipResponse>> organizations() {
+        var principal = TenantContext.get()
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required"));
+        return ResponseEntity.ok(authService.listOrganizations(principal));
+    }
+
+    @PostMapping("/switch-tenant")
+    public ResponseEntity<AuthResponse> switchTenant(
+            @Valid @RequestBody SwitchTenantRequest request,
+            @CookieValue(name = JwtAuthenticationFilter.REFRESH_COOKIE_NAME, required = false) String refreshToken,
+            HttpServletResponse response
+    ) {
+        var principal = TenantContext.get()
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required"));
+        var session = authService.switchTenant(principal, request.tenantId(), refreshToken);
+        cookieWriter.writeAuthCookies(response, session.accessToken(), session.refreshToken());
+        return ResponseEntity.ok(session.response());
     }
 }
