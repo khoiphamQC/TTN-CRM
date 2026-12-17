@@ -18,6 +18,7 @@ import {
   useUpdateMilestoneStatus,
 } from "@/features/commercial/use-commercial";
 import { AppShell } from "@/components/layout/app-shell";
+import { AttachmentSection } from "@/components/attachments/attachment-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -293,6 +294,14 @@ export default function ContractsPage() {
                       })}
                     </div>
                   )}
+                </div>
+
+                <div className="mt-4">
+                  <AttachmentSection
+                    entityType="CONTRACT"
+                    entityId={selected.id}
+                    title="Tài liệu hợp đồng (PDF / Scan ký kết)"
+                  />
                 </div>
               </div>
             )}

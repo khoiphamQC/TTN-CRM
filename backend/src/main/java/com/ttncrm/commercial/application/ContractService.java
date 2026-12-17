@@ -254,4 +254,11 @@ public class ContractService {
         return TenantContext.get()
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication required"));
     }
+
+    @Transactional(readOnly = true)
+    public void verifyExistsForTenant(UUID contractId) {
+        UUID tenantId = requirePrincipal().tenantId();
+        contractRepository.findByIdAndTenantId(contractId, tenantId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "CONTRACT_NOT_FOUND", "Không tìm thấy Contract"));
+    }
 }

@@ -39,6 +39,7 @@ import {
   useQuotations,
   useTransitionQuotation,
 } from "@/features/commercial/use-commercial";
+import { AttachmentSection } from "@/components/attachments/attachment-section";
 import {
   createActivitySchema,
   createOpportunitySchema,
@@ -1080,6 +1081,12 @@ function RequirementBriefSection({
                 <span className="font-medium">Tech stack:</span> {brief.proposedTechStack}
               </p>
             )}
+            <AttachmentSection
+              entityType="REQUIREMENT_BRIEF"
+              entityId={brief.id}
+              title="Tài liệu Brief"
+              compact
+            />
           </div>
         ) : (
           <p className="text-xs text-[#94a3b8]">Chưa có Requirement Brief. Presales/Sales có thể tạo ngay.</p>
@@ -1259,49 +1266,57 @@ function CommercialSection({
           {quotations.map((q) => (
             <div
               key={q.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-xs"
+              className="rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-xs"
             >
-              <div>
-                <p className="font-medium text-[#0f172a]">
-                  v{q.versionNumber} · {q.title}
-                </p>
-                <p className="tabular-nums text-[#64748b]">
-                  {formatMoney(q.totalAmount, q.currency)} · {q.status}
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium text-[#0f172a]">
+                    v{q.versionNumber} · {q.title}
+                  </p>
+                  <p className="tabular-nums text-[#64748b]">
+                    {formatMoney(q.totalAmount, q.currency)} · {q.status}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {q.status === "DRAFT" && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="h-7 px-2 text-[11px]"
+                      onClick={() =>
+                        transitionQuotation.mutate({
+                          quotationId: q.id,
+                          opportunityId,
+                          status: "SENT",
+                        })
+                      }
+                    >
+                      Gửi khách
+                    </Button>
+                  )}
+                  {q.status === "SENT" && canManageTeam && (
+                    <Button
+                      type="button"
+                      className="h-7 px-2 text-[11px]"
+                      onClick={() =>
+                        transitionQuotation.mutate({
+                          quotationId: q.id,
+                          opportunityId,
+                          status: "APPROVED",
+                        })
+                      }
+                    >
+                      Duyệt
+                    </Button>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-1.5">
-                {q.status === "DRAFT" && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="h-7 px-2 text-[11px]"
-                    onClick={() =>
-                      transitionQuotation.mutate({
-                        quotationId: q.id,
-                        opportunityId,
-                        status: "SENT",
-                      })
-                    }
-                  >
-                    Gửi khách
-                  </Button>
-                )}
-                {q.status === "SENT" && canManageTeam && (
-                  <Button
-                    type="button"
-                    className="h-7 px-2 text-[11px]"
-                    onClick={() =>
-                      transitionQuotation.mutate({
-                        quotationId: q.id,
-                        opportunityId,
-                        status: "APPROVED",
-                      })
-                    }
-                  >
-                    Duyệt
-                  </Button>
-                )}
-              </div>
+              <AttachmentSection
+                entityType="QUOTATION"
+                entityId={q.id}
+                title="File báo giá"
+                compact
+              />
             </div>
           ))}
         </div>

@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: ttncrm-backend
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
 
   datasource:
     url: ${TTNCRM_DB_URL:jdbc:postgresql://localhost:5432/ttncrm}
@@ -39,6 +43,14 @@ app:
   cookie:
     secure: ${TTNCRM_COOKIE_SECURE:false}
     same-site: Lax
+  storage:
+    enabled: ${TTNCRM_STORAGE_ENABLED:false}
+    endpoint: ${TTNCRM_STORAGE_ENDPOINT:http://localhost:9000}
+    bucket: ${TTNCRM_STORAGE_BUCKET:ttncrm-attachments}
+    region: ${TTNCRM_STORAGE_REGION:us-east-1}
+    access-key: ${TTNCRM_STORAGE_ACCESS_KEY:ttncrm_minio}
+    secret-key: ${TTNCRM_STORAGE_SECRET_KEY:minio_dev_only}
+    max-file-size-bytes: 10485760
 
 management:
   endpoints:
