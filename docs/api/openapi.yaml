@@ -381,6 +381,78 @@ paths:
       responses:
         "204":
           description: Marked as read
+  /api/v1/opportunities/{opportunityId}/brief:
+    get:
+      summary: Get 1-1 requirement brief for an opportunity
+      tags: [Outsourcing]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Requirement brief
+        "204":
+          description: Brief not yet created
+    put:
+      summary: Create or update requirement brief (enforces budgetMin <= budgetMax)
+      tags: [Outsourcing]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Requirement brief saved
+  /api/v1/handovers:
+    get:
+      summary: List delivery handovers within caller role scope
+      tags: [Outsourcing]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of handovers
+    post:
+      summary: Create delivery handover (requires CLOSED_WON and brief summary)
+      tags: [Outsourcing]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Handover created
+  /api/v1/handovers/{handoverId}:
+    get:
+      summary: Get delivery handover details
+      tags: [Outsourcing]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Handover details
+  /api/v1/handovers/{handoverId}/status:
+    patch:
+      summary: Transition handover status (PENDING -> IN_REVIEW -> ACCEPTED / REJECTED)
+      tags: [Outsourcing]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Handover status updated
+  /api/v1/handovers/{handoverId}/checklist/{itemId}:
+    patch:
+      summary: Toggle handover checklist item completion
+      tags: [Outsourcing]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Checklist item updated
+  /api/v1/dashboard/summary:
+    get:
+      summary: Get role-scoped dashboard KPI summary
+      tags: [Reporting]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Dashboard KPI summary
 components:
   securitySchemes:
     cookieAuth:

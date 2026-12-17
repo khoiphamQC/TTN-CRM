@@ -25,6 +25,14 @@ import { useCurrentUser, useLogout } from "@/features/auth/use-auth";
 import { useAccounts } from "@/features/crm/use-crm";
 import { useMembers } from "@/features/members/use-members";
 import {
+  upsertBriefFormSchema,
+  type UpsertBriefFormValues,
+} from "@/features/outsourcing/schemas";
+import {
+  useRequirementBrief,
+  useUpsertRequirementBrief,
+} from "@/features/outsourcing/use-outsourcing";
+import {
   createActivitySchema,
   createOpportunitySchema,
   createTaskSchema,
@@ -657,6 +665,8 @@ function OpportunityDetailDrawer({
             )}
           </div>
 
+          <RequirementBriefSection opportunityId={opp.id} isClosedWon={opp.closedWon} />
+
           {/* Tasks Section */}
           <section className="space-y-3">
             <h3 className="text-sm font-semibold text-[#0f172a]">Tasks ({tasks.length})</h3>
@@ -980,5 +990,142 @@ function CreateOpportunityModal({
         </form>
       </div>
     </div>
+  );
+}
+
+function RequirementBriefSection({
+  opportunityId,
+  isClosedWon,
+}: {
+  opportunityId: string;
+  isClosedWon: boolean;
+}) {
+  const router = useRouter();
+  const { data: brief, isLoading } = useRequirementBrief(opportunityId);
+  const upsertBrief = useUpsertRequirementBrief();
+  const [editing, setEditing] = useState(false);
+  const [briefError, setBriefError] = useState<string | null>(null);
+
+  const form = useForm<UpsertBriefFormValues>({
+    resolver: zodResolver(upsertBriefFormSchema),
+    values: {
+      projectType: brief?.projectType ?? "WEB",
+      summary: brief?.summary ?? "",
+      scopeDescription: brief?.scopeDescription ?? "",
+      proposedTechStack: brief?.proposedTechStack ?? "",
+      targetTimeline: brief?.targetTimeline ?? "",
+      budgetMin: brief?.budgetMin !== null && brief?.budgetMin !== undefined ? String(brief.budgetMin) : "",
+      budgetMax: brief?.budgetMax !== null && brief?.budgetMax !== undefined ? String(brief.budgetMax) : "",
+      currency: brief?.currency ?? "USD",
+      presalesNotes: brief?.presalesNotes ?? "",
+    },
+  });
+
+  return (
+    <section className="space-y-2.5 rounded-xl border border-[#e2e8f0] p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-[#0f172a]">Requirement Brief (IT Outsourcing)</h3>
+        <div className="flex items-center gap-2">
+          {isClosedWon && brief?.summary && (
+            <Button
+              type="button"
+              variant="secondary"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => router.push("/handovers")}
+            >
+              Mở Handovers
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-7 px-2.5 text-xs"
+            onClick={() => {
+              setBriefError(null);
+              setEditing((prev) => !prev);
+            }}
+          >
+            {editing ? "Đóng" : brief ? "Chỉnh sửa" : "Tạo Brief"}
+          </Button>
+        </div>
+      </div>
+
+      {isLoading ? (
+        <p className="text-xs text-[#64748b]">Đang tải Requirement Brief...</p>
+      ) : !editing ? (
+        brief ? (
+          <div className="space-y-1.5 text-xs text-[#334155]">
+            <p>
+              <span className="font-medium">Loại dự án:</span> {brief.projectType} ·{" "}
+              <span className="font-medium">Ngân sách:</span>{" "}
+              <span className="tabular-nums">
+                {brief.budgetMin !== null ? formatMoney(brief.budgetMin, brief.currency) : "—"} –{" "}
+                {brief.budgetMax !== null ? formatMoney(brief.budgetMax, brief.currency) : "—"}
+              </span>
+            </p>
+            <p>
+              <span className="font-medium">Tóm tắt:</span> {brief.summary ?? "—"}
+            </p>
+            {brief.proposedTechStack && (
+              <p>
+                <span className="font-medium">Tech stack:</span> {brief.proposedTechStack}
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-[#94a3b8]">Chưa có Requirement Brief. Presales/Sales có thể tạo ngay.</p>
+        )
+      ) : (
+        <form
+          onSubmit={form.handleSubmit(async (values) => {
+            setBriefError(null);
+            try {
+              await upsertBrief.mutateAsync({ opportunityId, values });
+              setEditing(false);
+            } catch (err) {
+              setBriefError(err instanceof ApiError ? err.message : "Không thể lưu Requirement Brief");
+            }
+          })}
+          className="space-y-2.5 pt-1"
+        >
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              {...form.register("projectType")}
+              className="rounded-md border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-xs"
+            >
+              <option value="WEB">WEB</option>
+              <option value="MOBILE">MOBILE</option>
+              <option value="CLOUD">CLOUD</option>
+              <option value="DATA">DATA</option>
+              <option value="AI">AI</option>
+              <option value="DEDICATED_TEAM">DEDICATED_TEAM</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+            <Input placeholder="Timeline (VD: 3 tháng)" {...form.register("targetTimeline")} />
+          </div>
+
+          <Input placeholder="Tóm tắt yêu cầu (bắt buộc để Handover) *" {...form.register("summary")} />
+          {form.formState.errors.summary && (
+            <p className="text-xs text-red-600">{form.formState.errors.summary.message}</p>
+          )}
+
+          <Input placeholder="Tech stack đề xuất (VD: Next.js, Java 21...)" {...form.register("proposedTechStack")} />
+
+          <div className="grid grid-cols-3 gap-2">
+            <Input type="number" min="0" step="0.01" placeholder="Budget Min" {...form.register("budgetMin")} />
+            <Input type="number" min="0" step="0.01" placeholder="Budget Max" {...form.register("budgetMax")} />
+            <Input maxLength={3} placeholder="USD" {...form.register("currency")} />
+          </div>
+
+          {briefError && <p className="text-xs text-red-600">{briefError}</p>}
+
+          <div className="flex justify-end gap-2">
+            <Button type="submit" className="h-8 px-3 text-xs" disabled={upsertBrief.isPending}>
+              {upsertBrief.isPending ? "Đang lưu..." : "Lưu Brief"}
+            </Button>
+          </div>
+        </form>
+      )}
+    </section>
   );
 }
