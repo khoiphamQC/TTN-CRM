@@ -2,13 +2,17 @@ package com.ttncrm.sales.web;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 public final class SalesDtos {
@@ -23,6 +27,20 @@ public final class SalesDtos {
             int probability,
             boolean closedWon,
             boolean closedLost
+    ) {}
+
+    public record CreatePipelineStageRequest(
+            @NotBlank @Size(min = 2, max = 128) String name,
+            @Min(0) @Max(100) int probability
+    ) {}
+
+    public record UpdatePipelineStageRequest(
+            @NotBlank @Size(min = 2, max = 128) String name,
+            @Min(0) @Max(100) int probability
+    ) {}
+
+    public record ReorderPipelineStagesRequest(
+            @NotEmpty List<@NotNull UUID> stageIds
     ) {}
 
     public record OpportunityResponse(

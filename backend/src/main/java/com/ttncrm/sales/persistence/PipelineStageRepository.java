@@ -10,4 +10,6 @@ public interface PipelineStageRepository extends JpaRepository<PipelineStageEnti
     List<PipelineStageEntity> findAllByOrderByPositionAsc();
 
     Optional<PipelineStageEntity> findByIdAndTenantId(UUID id, UUID tenantId);
+
+    boolean existsByTenantIdAndCodeIgnoreCase(UUID tenantId, String code);
 }

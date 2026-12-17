@@ -21,7 +21,7 @@ jobs:
           java-version: "21"
           cache: maven
       - name: Run unit tests
-        run: ./mvnw -B test
+        run: mvn -B test
 
   frontend:
     name: Frontend (TypeScript, ESLint, Next Build)

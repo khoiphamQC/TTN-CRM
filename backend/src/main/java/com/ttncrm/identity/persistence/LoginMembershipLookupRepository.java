@@ -16,26 +16,7 @@ public class LoginMembershipLookupRepository {
     private EntityManager entityManager;
 
     @SuppressWarnings("unchecked")
-    public Optional<ActiveMembership> findPrimaryMembership(UUID userId) {
-        List<Object[]> rows = entityManager
-                .createNativeQuery("SELECT tenant_id, tenant_name, tenant_slug, role FROM resolve_user_login_memberships(:userId)")
-                .setParameter("userId", userId)
-                .getResultList();
-
-        if (rows.isEmpty()) {
-            return Optional.empty();
-        }
-        Object[] row = rows.getFirst();
-        return Optional.of(new ActiveMembership(
-                (UUID) row[0],
-                (String) row[1],
-                (String) row[2],
-                (String) row[3]
-        ));
-    }
-
-    @SuppressWarnings("unchecked")
-    public Optional<ActiveMembership> findMembershipInTenant(UUID userId, UUID tenantId) {
+    public List<ActiveMembership> findAllMemberships(UUID userId) {
         List<Object[]> rows = entityManager
                 .createNativeQuery("SELECT tenant_id, tenant_name, tenant_slug, role FROM resolve_user_login_memberships(:userId)")
                 .setParameter("userId", userId)
@@ -43,6 +24,15 @@ public class LoginMembershipLookupRepository {
 
         return rows.stream()
                 .map(row -> new ActiveMembership((UUID) row[0], (String) row[1], (String) row[2], (String) row[3]))
+                .toList();
+    }
+
+    public Optional<ActiveMembership> findPrimaryMembership(UUID userId) {
+        return findAllMemberships(userId).stream().findFirst();
+    }
+
+    public Optional<ActiveMembership> findMembershipInTenant(UUID userId, UUID tenantId) {
+        return findAllMemberships(userId).stream()
                 .filter(m -> m.tenantId().equals(tenantId))
                 .findFirst();
     }

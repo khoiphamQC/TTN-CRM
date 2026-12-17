@@ -42,3 +42,13 @@ export const authResponseSchema = z.object({
 });
 
 export type AuthResponse = z.infer<typeof authResponseSchema>;
+
+export const organizationMembershipSchema = z.object({
+  tenantId: z.string().uuid(),
+  tenantName: z.string(),
+  tenantSlug: z.string(),
+  role: z.string(),
+  current: z.boolean(),
+});
+
+export type OrganizationMembership = z.infer<typeof organizationMembershipSchema>;

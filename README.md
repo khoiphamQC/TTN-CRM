@@ -52,7 +52,8 @@
 
 Các CRM phổ thông thường dừng lại ở bước chốt deal, khiến doanh nghiệp **IT Outsourcing** bị đứt gãy thông tin giữa **Sales**, **Presales** và **Delivery**. **TTNCRM** giải quyết trọn vòng đời trên kiến trúc **Multi-Tenant Fail-Closed**:
 
-- **Core CRM &amp; Sales Pipeline:** `Lead` → `Convert (Account + Contact + Opportunity)` → `Pipeline Kanban` → `Activities &amp; Tasks` → `Dashboard KPI`.
+- **Core CRM &amp; Sales Pipeline:** `Lead` → `Convert (Account + Contact + Opportunity)` → `Pipeline Kanban` (hỗ trợ **Custom Pipeline Stages**: thêm, sửa, sắp xếp, xóa an toàn) → `Activities &amp; Tasks` → `Dashboard KPI`.
+- **Multi-org Workspace Switcher:** Tài khoản thuộc nhiều Organization có thể chuyển nhanh trực tiếp từ sidebar với cơ chế cấp lại JWT/Refresh Cookie cô lập tuyệt đối theo tenant đích.
 - **IT Outsourcing &amp; Commercial Core:** `Requirement Brief` (1-1) → `Resource Estimation` (tính man-days &amp; cost bằng `DECIMAL`) → `Quotation` (auto-versioning, phê duyệt `ORG_ADMIN`/`SALES_MANAGER`) → `Contract &amp; Payment Milestones` (`PLANNED → INVOICED → PAID`) → `Delivery Handover` kèm checklist.
 - **File Attachments (S3 / MinIO):** Đính kèm tài liệu cho `Requirement Brief`, `Quotation`, `Contract`; cô lập path `{tenantId}/{entityType}/{entityId}/...` và kiểm soát định dạng an toàn.
 - **Async Email Worker (Outbox + RabbitMQ + SMTP/Mailpit):** Tự động gửi email mời thành viên, thông báo duyệt báo giá và quét nhắc hạn Task/Milestone có chống trùng (`dedup_key`) và retry backoff.
@@ -76,7 +77,7 @@ flowchart LR
 | **Multi-Tenancy Fail-Closed** | Xác thực JWT + HTTP-only Cookie; cô lập mọi bảng theo `tenant_id` qua `FORCE ROW LEVEL SECURITY`. |
 | **Modular Monolith (Java 21)** | Tách rõ ranh giới `identity`, `tenancy`, `crm`, `sales`, `activities`, `outsourcing`, `commercial`, `attachment`, `notification`, `reporting`. |
 | **Async Outbox &amp; Object Storage** | Giao tiếp S3-compatible qua MinIO; gửi email tin cậy theo Outbox Pattern + RabbitMQ + Dead-Letter Queue. |
-| **Quality &amp; Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests (`25` tests), Playwright E2E/Feature suite (`9` tests), TypeScript strict &amp; CI. |
+| **Quality &amp; Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests (`26` tests), Playwright E2E/Feature suite (`9` tests), TypeScript strict &amp; CI. |
 
 ---
 

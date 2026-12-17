@@ -584,6 +584,50 @@ paths:
       responses:
         "200":
           description: List of tenant email outbox records
+  /api/v1/auth/organizations:
+    get:
+      summary: List all active organizations the authenticated user belongs to
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of organization memberships
+  /api/v1/auth/switch-tenant:
+    post:
+      summary: Switch active organization and reissue tenant-scoped JWT/Refresh cookies
+      tags: [Auth]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Switched organization session
+  /api/v1/pipeline-stages/reorder:
+    put:
+      summary: Reorder pipeline stages for current tenant (ORG_ADMIN/SALES_MANAGER)
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Reordered pipeline stages
+  /api/v1/pipeline-stages/{stageId}:
+    patch:
+      summary: Update pipeline stage name/probability (ORG_ADMIN/SALES_MANAGER)
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Updated pipeline stage
+    delete:
+      summary: Delete unused non-system pipeline stage (ORG_ADMIN/SALES_MANAGER)
+      tags: [Sales]
+      security:
+        - cookieAuth: []
+      responses:
+        "204":
+          description: Stage deleted
 components:
   securitySchemes:
     cookieAuth:
