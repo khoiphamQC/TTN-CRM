@@ -33,6 +33,13 @@ import {
   useUpsertRequirementBrief,
 } from "@/features/outsourcing/use-outsourcing";
 import {
+  useCreateEstimation,
+  useCreateQuotation,
+  useEstimations,
+  useQuotations,
+  useTransitionQuotation,
+} from "@/features/commercial/use-commercial";
+import {
   createActivitySchema,
   createOpportunitySchema,
   createTaskSchema,
@@ -667,6 +674,8 @@ function OpportunityDetailDrawer({
 
           <RequirementBriefSection opportunityId={opp.id} isClosedWon={opp.closedWon} />
 
+          <CommercialSection opportunityId={opp.id} canManageTeam={canManageTeam} />
+
           {/* Tasks Section */}
           <section className="space-y-3">
             <h3 className="text-sm font-semibold text-[#0f172a]">Tasks ({tasks.length})</h3>
@@ -1125,6 +1134,177 @@ function RequirementBriefSection({
             </Button>
           </div>
         </form>
+      )}
+    </section>
+  );
+}
+
+function CommercialSection({
+  opportunityId,
+  canManageTeam,
+}: {
+  opportunityId: string;
+  canManageTeam: boolean;
+}) {
+  const { data: estimations = [] } = useEstimations(opportunityId);
+  const { data: quotations = [] } = useQuotations(opportunityId);
+  const createEstimation = useCreateEstimation();
+  const createQuotation = useCreateQuotation();
+  const transitionQuotation = useTransitionQuotation();
+
+  const [showEstForm, setShowEstForm] = useState(false);
+  const [roleName, setRoleName] = useState("Backend Java");
+  const [manDays, setManDays] = useState("20");
+  const [unitRate, setUnitRate] = useState("450");
+  const [commError, setCommError] = useState<string | null>(null);
+
+  return (
+    <section className="space-y-3 rounded-xl border border-[#e2e8f0] p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-[#0f172a]">
+          Estimation ({estimations.length}) & Quotations ({quotations.length})
+        </h3>
+        <Button
+          type="button"
+          variant="ghost"
+          className="h-7 px-2.5 text-xs"
+          onClick={() => {
+            setCommError(null);
+            setShowEstForm((prev) => !prev);
+          }}
+        >
+          {showEstForm ? "Đóng" : "+ Estimation"}
+        </Button>
+      </div>
+
+      {commError && <p className="text-xs text-red-600">{commError}</p>}
+
+      {showEstForm && (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setCommError(null);
+            try {
+              await createEstimation.mutateAsync({
+                opportunityId,
+                title: `Ước lượng ${roleName}`,
+                items: [
+                  {
+                    roleName,
+                    seniority: "SENIOR",
+                    manDays: Number(manDays) || 1,
+                    unitRate: Number(unitRate) || 0,
+                  },
+                ],
+              });
+              setShowEstForm(false);
+            } catch (err) {
+              setCommError(err instanceof ApiError ? err.message : "Không thể tạo Estimation");
+            }
+          }}
+          className="grid grid-cols-3 gap-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-2.5"
+        >
+          <Input placeholder="Vị trí (BE/FE/QC)" value={roleName} onChange={(e) => setRoleName(e.target.value)} />
+          <Input type="number" min="0.5" step="0.5" placeholder="Man-days" value={manDays} onChange={(e) => setManDays(e.target.value)} />
+          <Input type="number" min="0" step="1" placeholder="Đơn giá/ngày" value={unitRate} onChange={(e) => setUnitRate(e.target.value)} />
+          <div className="col-span-3 flex justify-end">
+            <Button type="submit" className="h-8 px-3 text-xs" disabled={createEstimation.isPending}>
+              Lưu Estimation
+            </Button>
+          </div>
+        </form>
+      )}
+
+      {estimations.length > 0 && (
+        <div className="space-y-1.5">
+          {estimations.slice(0, 2).map((est) => (
+            <div
+              key={est.id}
+              className="flex items-center justify-between gap-2 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-xs"
+            >
+              <div>
+                <p className="font-medium text-[#0f172a]">{est.title}</p>
+                <p className="tabular-nums text-[#64748b]">
+                  {est.totalManDays} man-days · {formatMoney(est.totalCost, est.currency)}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                className="h-7 px-2.5 text-xs"
+                disabled={createQuotation.isPending}
+                onClick={async () => {
+                  setCommError(null);
+                  try {
+                    await createQuotation.mutateAsync({
+                      opportunityId,
+                      estimationId: est.id,
+                      title: `Báo giá từ ${est.title}`,
+                      currency: est.currency,
+                    });
+                  } catch (err) {
+                    setCommError(err instanceof ApiError ? err.message : "Không thể tạo Quotation");
+                  }
+                }}
+              >
+                Tạo Báo giá
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {quotations.length > 0 && (
+        <div className="space-y-1.5">
+          {quotations.map((q) => (
+            <div
+              key={q.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-xs"
+            >
+              <div>
+                <p className="font-medium text-[#0f172a]">
+                  v{q.versionNumber} · {q.title}
+                </p>
+                <p className="tabular-nums text-[#64748b]">
+                  {formatMoney(q.totalAmount, q.currency)} · {q.status}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {q.status === "DRAFT" && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="h-7 px-2 text-[11px]"
+                    onClick={() =>
+                      transitionQuotation.mutate({
+                        quotationId: q.id,
+                        opportunityId,
+                        status: "SENT",
+                      })
+                    }
+                  >
+                    Gửi khách
+                  </Button>
+                )}
+                {q.status === "SENT" && canManageTeam && (
+                  <Button
+                    type="button"
+                    className="h-7 px-2 text-[11px]"
+                    onClick={() =>
+                      transitionQuotation.mutate({
+                        quotationId: q.id,
+                        opportunityId,
+                        status: "APPROVED",
+                      })
+                    }
+                  >
+                    Duyệt
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </section>
   );

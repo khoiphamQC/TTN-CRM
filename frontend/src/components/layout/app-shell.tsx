@@ -8,6 +8,7 @@ import {
   Briefcase,
   Building2,
   ClipboardCheck,
+  FileText,
   Kanban,
   Layers,
   LayoutDashboard,
@@ -49,6 +50,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     title: "IT Outsourcing",
     items: [
       { label: "Delivery Handovers", href: "/handovers", icon: ClipboardCheck },
+      { label: "Contracts", href: "/contracts", icon: FileText },
     ],
   },
   {
