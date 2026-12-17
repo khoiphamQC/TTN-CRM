@@ -3,7 +3,7 @@
   <h1>TTNCRM</h1>
   <p>
     <strong>Enterprise Hybrid SaaS CRM dành cho IT Outsourcing & Software House</strong><br />
-    Quản lý khép kín từ tiếp nhận <strong>Lead</strong>, khảo sát <strong>Requirement Brief</strong> đến bàn giao <strong>Delivery Handover</strong>.
+    Quản lý khép kín từ tiếp nhận <strong>Lead</strong>, <strong>Requirement Brief</strong>, <strong>Estimation &amp; Quotation</strong>, <strong>Contract &amp; Milestones</strong> đến bàn giao <strong>Delivery Handover</strong>.
   </p>
 
   <p>
@@ -13,6 +13,8 @@
     <img src="https://img.shields.io/badge/Java-21_LTS-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21" />
     <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
     <img src="https://img.shields.io/badge/PostgreSQL-16_RLS-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16 RLS" />
+    <img src="https://img.shields.io/badge/MinIO-S3_Storage-C72E49?style=flat-square&logo=minio&logoColor=white" alt="MinIO S3" />
+    <img src="https://img.shields.io/badge/RabbitMQ-Email_Worker-FF6600?style=flat-square&logo=rabbitmq&logoColor=white" alt="RabbitMQ" />
   </p>
 
   <p>
@@ -34,7 +36,7 @@
 </p>
 
 <details>
-  <summary>Xem thêm màn hình Sales Pipeline Kanban & Delivery Handovers</summary>
+  <summary>Xem thêm màn hình Sales Pipeline Kanban &amp; Delivery Handovers</summary>
   <br />
   <p align="center">
     <img src="./docs/assets/screen-pipeline.png" alt="Sales Pipeline Kanban" width="100%" />
@@ -46,14 +48,15 @@
 
 ---
 
-## Tại sao cần TTNCRM?
+## Tính năng cốt lõi (Phase 1 &amp; Phase 2)
 
-Các CRM phổ thông thường dừng lại ở bước chốt hợp đồng, khiến doanh nghiệp **IT Outsourcing** bị đứt gãy thông tin giữa **Sales**, **Presales** và **Delivery**.
+Các CRM phổ thông thường dừng lại ở bước chốt deal, khiến doanh nghiệp **IT Outsourcing** bị đứt gãy thông tin giữa **Sales**, **Presales** và **Delivery**. **TTNCRM** giải quyết trọn vòng đời trên kiến trúc **Multi-Tenant Fail-Closed**:
 
-**TTNCRM** giải quyết bài toán này trên một kiến trúc **Multi-Tenant Fail-Closed**:
-- **Dây chuyền khép kín:** `Lead` → `Convert (Account + Contact + Deal)` → `Pipeline Kanban` → `Requirement Brief` → `Delivery Handover`.
-- **Cô lập dữ liệu tuyệt đối:** PostgreSQL `FORCE ROW LEVEL SECURITY` kết hợp tách DB role `ttncrm_app` (`NOBYPASSRLS`).
-- **Phân quyền thực chiến 5 Roles:** `ORG_ADMIN`, `SALES_MANAGER`, `SALES_REP`, `PRESALES`, `DELIVERY`.
+- **Core CRM &amp; Sales Pipeline:** `Lead` → `Convert (Account + Contact + Opportunity)` → `Pipeline Kanban` → `Activities &amp; Tasks` → `Dashboard KPI`.
+- **IT Outsourcing &amp; Commercial Core:** `Requirement Brief` (1-1) → `Resource Estimation` (tính man-days &amp; cost bằng `DECIMAL`) → `Quotation` (auto-versioning, phê duyệt `ORG_ADMIN`/`SALES_MANAGER`) → `Contract &amp; Payment Milestones` (`PLANNED → INVOICED → PAID`) → `Delivery Handover` kèm checklist.
+- **File Attachments (S3 / MinIO):** Đính kèm tài liệu cho `Requirement Brief`, `Quotation`, `Contract`; cô lập path `{tenantId}/{entityType}/{entityId}/...` và kiểm soát định dạng an toàn.
+- **Async Email Worker (Outbox + RabbitMQ + SMTP/Mailpit):** Tự động gửi email mời thành viên, thông báo duyệt báo giá và quét nhắc hạn Task/Milestone có chống trùng (`dedup_key`) và retry backoff.
+- **Cô lập dữ liệu tuyệt đối:** PostgreSQL `FORCE ROW LEVEL SECURITY` (`V1`–`V10`) kết hợp DB role `ttncrm_app` (`NOBYPASSRLS`) và phân quyền 5 roles (`ORG_ADMIN`, `SALES_MANAGER`, `SALES_REP`, `PRESALES`, `DELIVERY`).
 
 ---
 
@@ -61,56 +64,62 @@ Các CRM phổ thông thường dừng lại ở bước chốt hợp đồng, k
 
 ```mermaid
 flowchart LR
-    UI["Next.js 16 + TypeScript\n(App Shell • TanStack Query • Zod)"] -->|HTTP-only Cookie / REST| API["Spring Boot Modular Monolith\n(Identity • Tenancy • CRM • Sales • Outsourcing)"]
-    API -->|SET LOCAL app.current_tenant_id| DB[("PostgreSQL 16\nFlyway V1–V7 + FORCE RLS")]
+    UI["Next.js 16 + TypeScript\n(App Shell • TanStack Query • Zod)"] -->|HTTP-only Cookie / REST| API["Spring Boot Modular Monolith\n(CRM • Sales • Commercial • Attachment • Notification)"]
+    API -->|SET LOCAL app.current_tenant_id| DB[("PostgreSQL 16\nFlyway V1–V10 + FORCE RLS")]
+    API -->|S3 API / Tenant Prefix| S3[("MinIO\nObject Storage")]
+    API -->|Outbox Relay| MQ["RabbitMQ\n(Exchange + DLQ)"]
+    MQ -->|Email Consumer| SMTP["SMTP / Mailpit"]
 ```
 
 | Nền tảng cốt lõi | Đặc tả kỹ thuật |
 |---|---|
 | **Multi-Tenancy Fail-Closed** | Xác thực JWT + HTTP-only Cookie; cô lập mọi bảng theo `tenant_id` qua `FORCE ROW LEVEL SECURITY`. |
-| **Modular Monolith (Java 21)** | Tách rõ ranh giới `identity`, `tenancy`, `crm`, `sales`, `activities`, `outsourcing`, `notification`, `reporting`. |
-| **IT Outsourcing Workflow** | Convert Lead atomic, 6 Pipeline Stages mặc định, `Requirement Brief` 1-1 và quy trình `Delivery Handover`. |
-| **Quality & Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests, TypeScript strict, ESLint và GitHub Actions CI. |
+| **Modular Monolith (Java 21)** | Tách rõ ranh giới `identity`, `tenancy`, `crm`, `sales`, `activities`, `outsourcing`, `commercial`, `attachment`, `notification`, `reporting`. |
+| **Async Outbox &amp; Object Storage** | Giao tiếp S3-compatible qua MinIO; gửi email tin cậy theo Outbox Pattern + RabbitMQ + Dead-Letter Queue. |
+| **Quality &amp; Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests (`25` tests), Playwright E2E/Feature suite (`9` tests), TypeScript strict &amp; CI. |
 
 ---
 
 ## Tech Stack
 
 <p align="left">
-  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,java,spring,hibernate,postgres,docker,githubactions&perline=10" alt="TTNCRM Tech Stack" />
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,java,spring,hibernate,postgres,rabbitmq,docker,githubactions&perline=11" alt="TTNCRM Tech Stack" />
 </p>
 
 - **Frontend:** Next.js 16, React, TypeScript (`strict`), Tailwind CSS, TanStack Query, React Hook Form, Zod
-- **Backend:** Java 21 LTS, Spring Boot 3.4, Spring Security (JWT), Spring Data JPA / Hibernate, Flyway, OpenAPI
-- **Data & DevOps:** PostgreSQL 16 (`FORCE RLS`), Podman / Docker Compose, GitHub Actions
+- **Backend:** Java 21 LTS, Spring Boot 3.4, Spring Security (JWT), Spring Data JPA / Hibernate, Spring AMQP, Spring Mail, AWS S3 SDK v2, Flyway, OpenAPI
+- **Infra &amp; QA:** PostgreSQL 16 (`FORCE RLS`), MinIO (S3), RabbitMQ 3.13, Mailpit (SMTP test), Podman / Docker Compose, Playwright, GitHub Actions
 
 ---
 
-## Chạy nhanh bằng Docker / Podman (1 lệnh)
+## Chạy hệ thống
+
+### 1. Full Stack bằng Docker / Podman (1 lệnh)
 
 ```bash
-# Khởi chạy toàn bộ PostgreSQL 16 + Backend (:8080) + Frontend (:3000)
 podman compose up -d --build
 # (hoặc: docker compose up -d --build)
 ```
 
-Mở ứng dụng tại **http://localhost:3000** và tài liệu API tại **http://localhost:8080/swagger-ui.html**.
+| Service | URL mặc định | Ghi chú |
+|---|---|---|
+| **Web App (Next.js)** | http://localhost:3000 | Giao diện CRM |
+| **Backend API &amp; Swagger** | http://localhost:8080/swagger-ui.html | REST API &amp; OpenAPI docs |
+| **Mailpit Web UI** | http://localhost:8025 | Hộp thư kiểm thử email local (`SMTP :1025`) |
+| **MinIO Console** | http://localhost:9001 | Quản lý file S3 (`API :9000`) |
+| **RabbitMQ Management** | http://localhost:15672 | Giám sát queue `ttncrm.email.queue` &amp; `dlq` |
 
 <details>
-<summary>Chạy từng service ở chế độ Dev (PostgreSQL container + Maven + Next dev)</summary>
+<summary>2. Chế độ Dev nhanh (chỉ chạy Infra bằng Docker + chạy code trực tiếp)</summary>
 
-### 1. Database (PostgreSQL 16)
 ```bash
-podman compose up -d postgres
-```
+# 1. Khởi chạy hạ tầng dev (PostgreSQL + MinIO + RabbitMQ + Mailpit)
+podman compose up -d postgres minio rabbitmq mailpit
 
-### 2. Backend (Spring Boot — `:8080`)
-```bash
-cd backend && ./mvnw spring-boot:run
-```
+# 2. Backend (Spring Boot — :8080)
+podman run --rm --network host -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" -w /app docker.io/library/eclipse-temurin:21-jdk ./mvnw spring-boot:run
 
-### 3. Frontend (Next.js — `:3000`)
-```bash
+# 3. Frontend (Next.js — :3000)
 cd frontend && npm install && npm run dev
 ```
 
@@ -121,9 +130,12 @@ cd frontend && npm install && npm run dev
 ## Kiểm thử (Verification)
 
 ```bash
-# Backend Unit & PostgreSQL RLS Integration Tests
-cd backend && TTNCRM_IT_ENABLED=true ./mvnw test
+# Backend Unit & Live PostgreSQL RLS Integration Tests
+podman run --rm --network host -e TTNCRM_IT_ENABLED=true -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" -w /app docker.io/library/eclipse-temurin:21-jdk ./mvnw test
 
 # Frontend Typecheck, Lint & Production Build
 cd frontend && npx next typegen && npx tsc --noEmit && npm run lint && npm run build
+
+# Playwright E2E & Feature Tests (khi app đang chạy tại :3000)
+cd tests && npx playwright test
 ```

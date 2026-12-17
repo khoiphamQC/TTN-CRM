@@ -12,6 +12,7 @@ import com.ttncrm.commercial.web.CommercialDtos.QuotationItemResponse;
 import com.ttncrm.commercial.web.CommercialDtos.QuotationResponse;
 import com.ttncrm.commercial.web.CommercialDtos.TransitionQuotationRequest;
 import com.ttncrm.commercial.web.CommercialDtos.UpdateQuotationRequest;
+import com.ttncrm.notification.application.EmailOutboxService;
 import com.ttncrm.sales.application.OpportunityService;
 import com.ttncrm.shared.audit.AuditLogService;
 import com.ttncrm.shared.exception.ApiException;
@@ -40,19 +41,22 @@ public class QuotationService {
     private final EstimationService estimationService;
     private final OpportunityService opportunityService;
     private final AuditLogService auditLogService;
+    private final EmailOutboxService emailOutboxService;
 
     public QuotationService(
             QuotationRepository quotationRepository,
             QuotationItemRepository itemRepository,
             EstimationService estimationService,
             OpportunityService opportunityService,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            EmailOutboxService emailOutboxService
     ) {
         this.quotationRepository = quotationRepository;
         this.itemRepository = itemRepository;
         this.estimationService = estimationService;
         this.opportunityService = opportunityService;
         this.auditLogService = auditLogService;
+        this.emailOutboxService = emailOutboxService;
     }
 
     @Transactional(readOnly = true)
@@ -199,6 +203,18 @@ public class QuotationService {
                 quotation.getId(),
                 Map.of("fromStatus", current.name(), "toStatus", next.name())
         );
+
+        if (next == QuotationStatus.APPROVED) {
+            emailOutboxService.enqueueQuotationApprovedForUser(
+                    principal.tenantId(),
+                    quotation.getId(),
+                    quotation.getCreatedBy(),
+                    quotation.getTitle(),
+                    quotation.getVersionNumber(),
+                    quotation.getTotalAmount(),
+                    quotation.getCurrency()
+            );
+        }
 
         return toResponse(quotation, itemRepository.findAllByQuotationIdOrderByPositionAsc(quotation.getId()));
     }

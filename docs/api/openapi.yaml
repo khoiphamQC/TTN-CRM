@@ -575,6 +575,15 @@ paths:
       responses:
         "204":
           description: Attachment deleted
+  /api/v1/notifications/email-outbox:
+    get:
+      summary: List latest email outbox items within caller tenant (ORG_ADMIN only)
+      tags: [Notifications]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of tenant email outbox records
 components:
   securitySchemes:
     cookieAuth:
