@@ -12,6 +12,7 @@ import {
   ChevronsUpDown,
   ClipboardCheck,
   FileText,
+  HeartHandshake,
   Kanban,
   Layers,
   LayoutDashboard,
@@ -58,6 +59,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     items: [
       { label: "Delivery Handovers", href: "/handovers", icon: ClipboardCheck },
       { label: "Contracts", href: "/contracts", icon: FileText },
+      { label: "Customer Success", href: "/customer-success", icon: HeartHandshake },
     ],
   },
   {

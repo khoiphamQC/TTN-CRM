@@ -473,6 +473,37 @@ paths:
           description: Advanced analytics payload
         "400":
           description: Invalid forecast months range (must be 3..12)
+  /api/v1/customer-success/contracts:
+    get:
+      summary: List post-delivery contracts with health score, renewal alert and upsell tracking
+      tags: [CustomerSuccess]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Customer success overview and tracked contracts
+  /api/v1/customer-success/contracts/{contractId}:
+    put:
+      summary: Update customer health score, renewal status and check-in notes
+      tags: [CustomerSuccess]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Updated customer health profile
+        "404":
+          description: Contract not found or terminated
+  /api/v1/customer-success/contracts/{contractId}/upsell:
+    post:
+      summary: Create an upsell/renewal opportunity linked to an existing contract
+      tags: [CustomerSuccess]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Upsell opportunity created and linked
+        "409":
+          description: Upsell opportunity already exists for this contract
   /api/v1/opportunities/{opportunityId}/estimations:
     get:
       summary: List resource estimations for an opportunity
