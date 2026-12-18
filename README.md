@@ -77,7 +77,7 @@ flowchart LR
 | **Multi-Tenancy Fail-Closed** | Xác thực JWT + HTTP-only Cookie; cô lập mọi bảng theo `tenant_id` qua `FORCE ROW LEVEL SECURITY`. |
 | **Modular Monolith (Java 21)** | Tách rõ ranh giới `identity`, `tenancy`, `crm`, `sales`, `activities`, `outsourcing`, `commercial`, `attachment`, `notification`, `reporting`. |
 | **Async Outbox &amp; Object Storage** | Giao tiếp S3-compatible qua MinIO; gửi email tin cậy theo Outbox Pattern + RabbitMQ + Dead-Letter Queue. |
-| **Quality &amp; Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests (`27` tests), Playwright E2E/Feature suite (`9` tests), TypeScript strict &amp; CI. |
+| **Quality &amp; Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests (`27` tests), Playwright E2E/Feature suite (`11` tests), TypeScript strict &amp; CI. |
 
 ---
 
