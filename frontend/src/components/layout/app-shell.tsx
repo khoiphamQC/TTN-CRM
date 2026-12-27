@@ -20,6 +20,7 @@ import {
   Menu,
   Users,
   X,
+  Zap,
 } from "lucide-react";
 import type { AuthResponse } from "@/features/auth/schemas";
 import { useOrganizations, useSwitchTenant } from "@/features/auth/use-auth";
@@ -66,6 +67,7 @@ const navGroups: { title: string; items: NavItem[] }[] = [
     title: "Tổ chức",
     items: [
       { label: "Thành viên & Invite", href: "/members", icon: Briefcase },
+      { label: "Automation & Fields", href: "/automation", icon: Zap },
     ],
   },
 ];

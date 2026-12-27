@@ -41,6 +41,7 @@ import {
   useTransitionQuotation,
 } from "@/features/commercial/use-commercial";
 import { AttachmentSection } from "@/components/attachments/attachment-section";
+import { CustomFieldsPanel } from "@/components/custom-fields/custom-fields-panel";
 import { ManageStagesModal } from "@/components/pipeline/manage-stages-modal";
 import {
   createActivitySchema,
@@ -687,6 +688,8 @@ function OpportunityDetailDrawer({
               </div>
             )}
           </div>
+
+          <CustomFieldsPanel entityType="OPPORTUNITY" entityId={opp.id} />
 
           <RequirementBriefSection opportunityId={opp.id} isClosedWon={opp.closedWon} />
 

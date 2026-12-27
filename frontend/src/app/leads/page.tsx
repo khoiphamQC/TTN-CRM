@@ -23,6 +23,7 @@ import {
   useUpdateLeadStatus,
 } from "@/features/crm/use-crm";
 import { AppShell } from "@/components/layout/app-shell";
+import { CustomFieldsPanel } from "@/components/custom-fields/custom-fields-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -489,6 +490,17 @@ export default function LeadsPage() {
                     Xác nhận Convert
                   </Button>
                 </div>
+
+                {selectedLead && (
+                  <CustomFieldsPanel
+                    entityType="LEAD"
+                    entityId={selectedLead.id}
+                    readOnly={
+                      selectedLead.status === "CONVERTED" ||
+                      selectedLead.status === "DISQUALIFIED"
+                    }
+                  />
+                )}
               </form>
             )}
           </aside>

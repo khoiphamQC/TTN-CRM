@@ -504,6 +504,103 @@ paths:
           description: Upsell opportunity created and linked
         "409":
           description: Upsell opportunity already exists for this contract
+  /api/v1/custom-fields:
+    get:
+      summary: List custom field definitions (optionally filtered by entityType LEAD/OPPORTUNITY)
+      tags: [Workflow]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of custom field definitions
+    post:
+      summary: Create a custom field definition (ORG_ADMIN only)
+      tags: [Workflow]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Custom field created
+  /api/v1/custom-fields/values/{entityType}/{entityId}:
+    get:
+      summary: Get custom field values for a Lead or Opportunity
+      tags: [Workflow]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Custom field values map
+    put:
+      summary: Upsert and validate custom field values for a Lead or Opportunity
+      tags: [Workflow]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Custom field values saved
+  /api/v1/workflows/rules:
+    get:
+      summary: List workflow automation rules
+      tags: [Workflow]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of workflow rules
+    post:
+      summary: Create a workflow automation rule (ORG_ADMIN only)
+      tags: [Workflow]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Workflow rule created
+  /api/v1/workflows/executions:
+    get:
+      summary: List recent workflow rule execution logs
+      tags: [Workflow]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Recent execution logs
+  /api/v1/webhooks/endpoints:
+    get:
+      summary: List registered webhook endpoints (masked secret preview)
+      tags: [Integration]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: List of webhook endpoints
+    post:
+      summary: Register a webhook endpoint with SSRF guard and one-time HMAC signing secret (ORG_ADMIN only)
+      tags: [Integration]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Webhook endpoint created
+        "400":
+          description: Invalid or blocked private/loopback webhook URL
+  /api/v1/webhooks/endpoints/{endpointId}/test:
+    post:
+      summary: Dispatch a WEBHOOK_TEST ping signed with HMAC-SHA256
+      tags: [Integration]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Delivery result
+  /api/v1/webhooks/deliveries:
+    get:
+      summary: List recent webhook delivery logs
+      tags: [Integration]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Recent delivery logs
   /api/v1/opportunities/{opportunityId}/estimations:
     get:
       summary: List resource estimations for an opportunity

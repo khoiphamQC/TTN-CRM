@@ -14,13 +14,16 @@ import com.ttncrm.crm.web.CrmDtos.LeadResponse;
 import com.ttncrm.crm.web.CrmDtos.UpdateLeadRequest;
 import com.ttncrm.sales.application.OpportunityProvisioningService;
 import com.ttncrm.shared.audit.AuditLogService;
+import com.ttncrm.shared.events.CrmDomainEvent;
 import com.ttncrm.shared.exception.ApiException;
 import com.ttncrm.shared.tenancy.TenantContext;
 import com.ttncrm.shared.tenancy.TenantContext.TenantPrincipal;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -35,19 +38,22 @@ public class LeadService {
     private final ContactRepository contactRepository;
     private final OpportunityProvisioningService opportunityProvisioningService;
     private final AuditLogService auditLogService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public LeadService(
             LeadRepository leadRepository,
             AccountRepository accountRepository,
             ContactRepository contactRepository,
             OpportunityProvisioningService opportunityProvisioningService,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.leadRepository = leadRepository;
         this.accountRepository = accountRepository;
         this.contactRepository = contactRepository;
         this.opportunityProvisioningService = opportunityProvisioningService;
         this.auditLogService = auditLogService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -80,7 +86,7 @@ public class LeadService {
                 ? request.ownerId()
                 : principal.userId();
 
-        LeadEntity saved = leadRepository.save(new LeadEntity(
+        LeadEntity saved = leadRepository.saveAndFlush(new LeadEntity(
                 UUID.randomUUID(),
                 principal.tenantId(),
                 request.fullName().trim(),
@@ -91,6 +97,24 @@ public class LeadService {
                 assignedOwner,
                 principal.userId()
         ));
+
+        Map<String, Object> eventPayload = new LinkedHashMap<>();
+        eventPayload.put("leadId", saved.getId().toString());
+        eventPayload.put("fullName", saved.getFullName());
+        eventPayload.put("companyName", saved.getCompanyName());
+        eventPayload.put("email", saved.getEmail());
+        eventPayload.put("source", saved.getSource());
+        eventPublisher.publishEvent(new CrmDomainEvent(
+                principal.tenantId(),
+                principal.userId(),
+                "LEAD_CREATED",
+                "LEAD",
+                saved.getId(),
+                saved.getFullName(),
+                saved.getOwnerId(),
+                eventPayload
+        ));
+
         return toResponse(saved);
     }
 

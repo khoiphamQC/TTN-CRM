@@ -78,6 +78,11 @@ app:
     frontend-base-url: ${TTNCRM_FRONTEND_BASE_URL:http://localhost:3000}
     relay-poll-ms: 5000
     reminder-poll-ms: 300000
+  webhook:
+    http-enabled: ${TTNCRM_WEBHOOK_HTTP_ENABLED:false}
+    allow-private-targets: ${TTNCRM_WEBHOOK_ALLOW_PRIVATE_TARGETS:false}
+    connect-timeout-ms: 3000
+    request-timeout-ms: 5000
 
 management:
   health:
