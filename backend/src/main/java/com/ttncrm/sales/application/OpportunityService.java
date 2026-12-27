@@ -13,16 +13,19 @@ import com.ttncrm.sales.web.SalesDtos.OpportunityResponse;
 import com.ttncrm.sales.web.SalesDtos.PipelineStageResponse;
 import com.ttncrm.sales.web.SalesDtos.UpdateOpportunityRequest;
 import com.ttncrm.shared.audit.AuditLogService;
+import com.ttncrm.shared.events.CrmDomainEvent;
 import com.ttncrm.shared.exception.ApiException;
 import com.ttncrm.shared.tenancy.TenantContext;
 import com.ttncrm.shared.tenancy.TenantContext.TenantPrincipal;
 import com.ttncrm.tenancy.application.MemberService;
 import com.ttncrm.tenancy.persistence.MemberQueryRepository.MemberRow;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -37,6 +40,7 @@ public class OpportunityService {
     private final MemberService memberService;
     private final NotificationService notificationService;
     private final AuditLogService auditLogService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public OpportunityService(
             OpportunityRepository opportunityRepository,
@@ -44,7 +48,8 @@ public class OpportunityService {
             AccountService accountService,
             MemberService memberService,
             NotificationService notificationService,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            ApplicationEventPublisher eventPublisher
     ) {
         this.opportunityRepository = opportunityRepository;
         this.stageRepository = stageRepository;
@@ -52,6 +57,7 @@ public class OpportunityService {
         this.memberService = memberService;
         this.notificationService = notificationService;
         this.auditLogService = auditLogService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -232,6 +238,28 @@ public class OpportunityService {
                 opp.getId(),
                 Map.of("fromStage", previousCode, "toStage", targetStage.getCode())
         );
+
+        if (targetStage.isClosedWon() || targetStage.isClosedLost()) {
+            opportunityRepository.saveAndFlush(opp);
+            Map<String, Object> eventPayload = new LinkedHashMap<>();
+            eventPayload.put("opportunityId", opp.getId().toString());
+            eventPayload.put("title", opp.getTitle());
+            eventPayload.put("estimatedValue", opp.getEstimatedValue());
+            eventPayload.put("currency", opp.getCurrency());
+            eventPayload.put("stageCode", targetStage.getCode());
+            eventPayload.put("lostReason", opp.getLostReason());
+            String eventType = targetStage.isClosedWon() ? "OPPORTUNITY_WON" : "OPPORTUNITY_LOST";
+            eventPublisher.publishEvent(new CrmDomainEvent(
+                    principal.tenantId(),
+                    principal.userId(),
+                    eventType,
+                    "OPPORTUNITY",
+                    opp.getId(),
+                    opp.getTitle(),
+                    opp.getOwnerId(),
+                    eventPayload
+            ));
+        }
 
         return toResponse(opp, targetStage, accountService.getAccountNamesMap(), loadMemberNamesMap());
     }
