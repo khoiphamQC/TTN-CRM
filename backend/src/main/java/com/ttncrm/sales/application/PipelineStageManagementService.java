@@ -1,5 +1,7 @@
 package com.ttncrm.sales.application;
 
+import com.ttncrm.authorization.application.RbacService;
+import com.ttncrm.authorization.domain.PermissionKey;
 import com.ttncrm.sales.domain.PipelineStageEntity;
 import com.ttncrm.sales.persistence.OpportunityRepository;
 import com.ttncrm.sales.persistence.PipelineStageRepository;
@@ -33,20 +35,24 @@ public class PipelineStageManagementService {
     private final PipelineStageRepository stageRepository;
     private final OpportunityRepository opportunityRepository;
     private final AuditLogService auditLogService;
+    private final RbacService rbacService;
 
     public PipelineStageManagementService(
             PipelineStageRepository stageRepository,
             OpportunityRepository opportunityRepository,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            RbacService rbacService
     ) {
         this.stageRepository = stageRepository;
         this.opportunityRepository = opportunityRepository;
         this.auditLogService = auditLogService;
+        this.rbacService = rbacService;
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER')")
     public PipelineStageResponse createStage(CreatePipelineStageRequest request) {
+        rbacService.requirePermission(PermissionKey.PIPELINE_MANAGE);
         UUID tenantId = TenantContext.requireTenantId();
         String trimmedName = request.name().trim();
         String code = toStageCode(trimmedName);
@@ -93,6 +99,7 @@ public class PipelineStageManagementService {
     @Transactional
     @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER')")
     public PipelineStageResponse updateStage(UUID stageId, UpdatePipelineStageRequest request) {
+        rbacService.requirePermission(PermissionKey.PIPELINE_MANAGE);
         UUID tenantId = TenantContext.requireTenantId();
         PipelineStageEntity stage = stageRepository.findByIdAndTenantId(stageId, tenantId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "STAGE_NOT_FOUND", "Không tìm thấy Pipeline Stage"));
@@ -113,6 +120,7 @@ public class PipelineStageManagementService {
     @Transactional
     @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER')")
     public List<PipelineStageResponse> reorderStages(ReorderPipelineStagesRequest request) {
+        rbacService.requirePermission(PermissionKey.PIPELINE_MANAGE);
         List<PipelineStageEntity> existing = stageRepository.findAllByOrderByPositionAsc();
         List<UUID> requestedIds = request.stageIds();
         Set<UUID> uniqueRequested = new HashSet<>(requestedIds);
@@ -144,6 +152,7 @@ public class PipelineStageManagementService {
     @Transactional
     @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER')")
     public void deleteStage(UUID stageId) {
+        rbacService.requirePermission(PermissionKey.PIPELINE_MANAGE);
         UUID tenantId = TenantContext.requireTenantId();
         PipelineStageEntity stage = stageRepository.findByIdAndTenantId(stageId, tenantId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "STAGE_NOT_FOUND", "Không tìm thấy Pipeline Stage"));

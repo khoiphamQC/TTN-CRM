@@ -54,6 +54,12 @@ spring:
           starttls:
             enable: false
 
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 2s
+
 app:
   jwt:
     secret: ${TTNCRM_JWT_SECRET:dev-only-jwt-secret-change-in-production-minimum-32-chars}
@@ -83,6 +89,13 @@ app:
     allow-private-targets: ${TTNCRM_WEBHOOK_ALLOW_PRIVATE_TARGETS:false}
     connect-timeout-ms: 3000
     request-timeout-ms: 5000
+  rate-limit:
+    redis-enabled: ${TTNCRM_RATE_LIMIT_REDIS_ENABLED:false}
+    auth-max-requests: ${TTNCRM_RATE_LIMIT_AUTH_MAX:30}
+    auth-window-seconds: ${TTNCRM_RATE_LIMIT_AUTH_WINDOW_SECONDS:60}
+  security:
+    csrf-origin-check-enabled: ${TTNCRM_CSRF_ORIGIN_CHECK_ENABLED:true}
+    allowed-origins: ${TTNCRM_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
 
 management:
   health:
@@ -90,6 +103,8 @@ management:
       enabled: ${TTNCRM_RABBITMQ_ENABLED:false}
     mail:
       enabled: ${TTNCRM_MAIL_ENABLED:false}
+    redis:
+      enabled: ${TTNCRM_RATE_LIMIT_REDIS_ENABLED:false}
   endpoints:
     web:
       exposure:
