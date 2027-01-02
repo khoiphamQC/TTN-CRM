@@ -1,6 +1,6 @@
-# BUSINESS_RULES.md — TTNCRM (MVP)
+# BUSINESS_RULES.md — TTNCRM
 
-> **Phiên bản:** 1.0 | **Trạng thái:** Proposed for Review | **Phạm vi:** MVP (Phase 1)  
+> **Phiên bản:** 2.0 | **Trạng thái:** Synchronized with `V1`–`V12` | **Phạm vi:** Phase 1 → Phase 3 Đợt 3  
 > Quy định các luật nghiệp vụ cốt lõi và ma trận phân quyền nhằm đồng bộ hành vi giữa Backend, Frontend và QA.
 
 ---
@@ -90,3 +90,21 @@
 - **`BR-COM-01` (Resource Estimation):** Bảng ước lượng nguồn lực gắn với `Opportunity`; mỗi dòng hạng mục bắt buộc `man_days > 0` và `unit_rate >= 0`. Tổng `total_man_days` và `total_cost` được backend tính tự động bằng `DECIMAL(15,2)`.
 - **`BR-COM-02` (Quotation Versioning & Lifecycle):** Mỗi Opportunity có thể có nhiều phiên bản Quotation (`version_number` tự tăng theo `opportunity_id`). Chỉ Quotation ở trạng thái `DRAFT` mới được chỉnh sửa; sau khi gửi (`SENT`) hoặc chốt (`APPROVED` / `REJECTED`) sẽ chỉ đọc. Chỉ `ORG_ADMIN` hoặc `SALES_MANAGER` được chuyển sang `APPROVED` / `REJECTED`.
 - **`BR-COM-03` (Contract & Payment Milestones):** Chỉ được tạo `Contract` khi Opportunity đã đạt `CLOSED_WON`. Nếu liên kết `quotation_id`, Quotation đó phải thuộc cùng Opportunity và ở trạng thái `APPROVED` (hoặc `SENT`). Tổng giá trị các `contract_milestones` không được vượt quá `contract_value`.
+
+---
+
+## 8. Luật File Attachments & Email Worker (`BR-ATT`, `BR-EMAIL` — Phase 2)
+
+- **`BR-ATT-01` (Định dạng & Dung lượng):** Chỉ cho phép các đuôi an toàn (`pdf`, `doc(x)`, `xls(x)`, `ppt(x)`, `txt`, `csv`, `png`, `jpg`, `jpeg`, `webp`, `zip`), tối đa `10MB`. `storage_key` bắt buộc mang prefix `{tenantId}/`.
+- **`BR-ATT-02` (Intra-Tenant IDOR & Delete):** Cả `list`, `upload` và `download` đều phải kiểm tra quyền đọc đối tượng cha (`RequirementBrief`, `Quotation`, `Contract` → `opportunityService.verifyReadAccess(...)`). Chỉ `ORG_ADMIN`, `SALES_MANAGER` hoặc người tải lên mới được xóa file.
+- **`BR-EMAIL-01` (Outbox & Chống trùng):** Mọi email (`INVITATION_CREATED`, `QUOTATION_APPROVED`, `TASK_DUE_REMINDER`, `MILESTONE_DUE_REMINDER`, `CRM_OUTBOUND_EMAIL`, `MEETING_INVITE`) đi qua bảng `email_outbox` với `UNIQUE (tenant_id, dedup_key)` để đảm bảo idempotency; endpoint `GET /api/v1/notifications/email-outbox` chỉ dành cho `ORG_ADMIN`.
+
+---
+
+## 9. Luật Customer Success, Automation & Calendar (`BR-CS`, `BR-WF`, `BR-CAL` — Phase 3)
+
+- **`BR-CS-01` (Health Score & Renewal):** Theo dõi mọi `Contract` khác `TERMINATED`. `health_score` (`0..100`) tự ánh xạ: `≥75` → `HEALTHY`, `50–74` → `AT_RISK`, `<50` → `CRITICAL`. Cảnh báo `renewalAlert = true` khi còn `≤30 ngày` và chưa `RENEWED`/`CHURNED`.
+- **`BR-CS-02` (Upsell Opportunity):** Mỗi `Contract` chỉ liên kết tối đa 1 Upsell Opportunity qua API `/upsell` (`409 UPSELL_ALREADY_EXISTS` nếu tạo trùng), tự động chuyển `MONITORING` → `RENEWAL_PROPOSED`.
+- **`BR-WF-01` (Custom Fields):** Chỉ `ORG_ADMIN` được định nghĩa/xóa trường động (`TEXT`/`NUMBER`/`DATE`/`SELECT`) cho `LEAD`/`OPPORTUNITY`. Backend kiểm tra trường bắt buộc, kiểu dữ liệu và quyền truy cập entity gốc khi lưu giá trị.
+- **`BR-WF-02` (Workflow Rules & Webhooks):** Rule thực thi qua Spring `ApplicationEventPublisher` trong `try/catch` (lỗi rule/webhook ghi `FAILED` nhưng **không rollback** transaction nghiệp vụ gốc). Chỉ `ORG_ADMIN`/`SALES_MANAGER` được xem rules, executions, endpoints và deliveries; chỉ `ORG_ADMIN` được tạo/sửa/xóa/test ping. Webhook URL bắt buộc chặn `localhost`, `.local`, `.internal`, IP private/loopback/link-local/CGNAT (`100.64.0.0/10`), tắt redirect và ký `HMAC-SHA256` (`X-TTNCRM-Signature`).
+- **`BR-CAL-01` (iCalendar `.ics` & Outbound Email):** Chỉ Activity loại `MEETING` mới được xuất file `.ics` chuẩn RFC 5545 (`400 NOT_A_MEETING` nếu khác). Nội dung email gửi từ CRM luôn escape HTML an toàn trước khi đưa vào `email_outbox`.

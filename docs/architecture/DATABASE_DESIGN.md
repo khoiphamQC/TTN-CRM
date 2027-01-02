@@ -1,7 +1,7 @@
-# DATABASE_DESIGN.md — TTNCRM (MVP)
+# DATABASE_DESIGN.md — TTNCRM
 
-> **Phiên bản:** 1.0 | **Trạng thái:** Proposed for Review | **Hệ quản trị:** PostgreSQL 16+ | **Migration:** Flyway  
-> Thiết kế cơ sở dữ liệu cho phạm vi **MVP (Phase 1)** đã chốt trong [PRODUCT_SCOPE.md](../product/PRODUCT_SCOPE.md).
+> **Phiên bản:** 2.0 | **Trạng thái:** Synchronized with `V1`–`V12` | **Hệ quản trị:** PostgreSQL 16+ | **Migration:** Flyway  
+> Thiết kế cơ sở dữ liệu thực tế cho toàn bộ phạm vi **Phase 1 → Phase 3 Đợt 3** (chi tiết lộ trình `V13` xem tại [FEATURE_ROADMAP.md](../product/FEATURE_ROADMAP.md)).
 
 ---
 
@@ -34,10 +34,19 @@ erDiagram
     opportunities ||--o| requirement_briefs : has
     opportunities ||--o| delivery_handovers : triggers
     delivery_handovers ||--o{ handover_checklist_items : contains
+    opportunities ||--o{ resource_estimations : estimates
+    opportunities ||--o{ quotations : quotes
+    opportunities ||--o| contracts : signs
+    contracts ||--o{ contract_milestones : bills
+    contracts ||--o| customer_health_profiles : tracks
+    workflow_rules ||--o{ workflow_executions : logs
+    webhook_endpoints ||--o{ webhook_deliveries : delivers
 
     tenants ||--o{ activities : logs
     tenants ||--o{ tasks : tracks
     tenants ||--o{ notifications : sends
+    tenants ||--o{ email_outbox : queues
+    tenants ||--o{ file_attachments : stores
     tenants ||--o{ audit_logs : records
 ```
 
@@ -106,6 +115,31 @@ erDiagram
 | `notifications` | `id` (PK), `tenant_id` (FK), `recipient_id` (FK → `users`), `type`, `title`, `message`, `reference_type`, `reference_id`, `is_read` (BOOL), `read_at`, `created_at` | Index: `(tenant_id, recipient_id, is_read, created_at DESC)` |
 | `audit_logs` | `id` (PK), `tenant_id` (FK), `actor_id` (FK → `users`), `action`, `entity_type`, `entity_id`, `metadata` (`JSONB`), `ip_address`, `created_at` | Append-only. Không lưu PII nhạy cảm hay token trong `metadata`. Index: `(tenant_id, entity_type, entity_id, created_at DESC)` |
 
+### 3.7. Commercial Core (`V8` — `resource_estimations`, `quotations`, `contracts`)
+
+| Bảng | Cột chính | Ghi chú & Constraints |
+|---|---|---|
+| `resource_estimations` & `estimation_items` | `id`, `tenant_id`, `opportunity_id`, `title`, `total_man_days`, `total_cost` (`DECIMAL(15,2)`) | Ước lượng nguồn lực chi tiết theo vị trí/cấp bậc |
+| `quotations` & `quotation_items` | `id`, `tenant_id`, `opportunity_id`, `estimation_id`, `version_number`, `status` (`DRAFT`/`SENT`/`APPROVED`/`REJECTED`), `subtotal`, `discount_pct`, `total_amount` | `UNIQUE (tenant_id, opportunity_id, version_number)` |
+| `contracts` & `contract_milestones` | `id`, `tenant_id`, `opportunity_id`, `quotation_id`, `contract_number`, `status` (`DRAFT`/`ACTIVE`/`COMPLETED`/`TERMINATED`), `contract_value`, `end_date`; milestones: `amount`, `due_date`, `status` (`PLANNED`/`INVOICED`/`PAID`) | `UNIQUE (tenant_id, opportunity_id)`, `UNIQUE (tenant_id, contract_number)` |
+
+### 3.8. File Attachments, Email Outbox & Customer Success (`V9`–`V11`)
+
+| Bảng | Cột chính | Ghi chú & Constraints |
+|---|---|---|
+| `file_attachments` (`V9`) | `id`, `tenant_id`, `entity_type`, `entity_id`, `original_filename`, `content_type`, `file_size`, `storage_key` (UNIQUE), `uploaded_by` | `storage_key` bắt đầu bằng `{tenantId}/{entityType}/{entityId}/...` |
+| `email_outbox` (`V10`) | `id`, `tenant_id`, `event_type`, `dedup_key`, `recipient_email`, `subject`, `body_html`, `status`, `attempts`, `next_retry_at`, `sent_at` | `UNIQUE (tenant_id, dedup_key)` + `list_tenant_ids_for_worker()` |
+| `customer_health_profiles` (`V11`) | `id`, `tenant_id`, `contract_id`, `health_score` (0–100), `health_status` (`HEALTHY`/`AT_RISK`/`CRITICAL`), `renewal_status`, `renewal_target_date`, `upsell_opportunity_id`, `notes` | `UNIQUE (tenant_id, contract_id)` |
+
+### 3.9. Custom Fields, Workflow Automation & Webhooks (`V12`)
+
+| Bảng | Cột chính | Ghi chú & Constraints |
+|---|---|---|
+| `custom_field_definitions` | `id`, `tenant_id`, `entity_type` (`LEAD`/`OPPORTUNITY`), `field_key`, `label`, `field_type` (`TEXT`/`NUMBER`/`DATE`/`SELECT`), `options` (`JSONB`), `required`, `display_order` | `UNIQUE (tenant_id, entity_type, field_key)` |
+| `custom_field_values` | `id`, `tenant_id`, `entity_type`, `entity_id`, `field_values` (`JSONB`), `updated_by` | `UNIQUE (tenant_id, entity_type, entity_id)` |
+| `workflow_rules` & `workflow_executions` | `trigger_event` (`LEAD_CREATED`/`OPPORTUNITY_WON`/`OPPORTUNITY_LOST`), `action_type` (`CREATE_TASK`/`SEND_NOTIFICATION`/`DISPATCH_WEBHOOK`), `action_config` (`JSONB`), `active`; logs: `status`, `detail`, `executed_at` | Event-driven qua `ApplicationEventPublisher` |
+| `webhook_endpoints` & `webhook_deliveries` | `target_url`, `signing_secret`, `subscribed_events` (`JSONB`), `active`; deliveries: `payload` (`JSONB`), `signature`, `http_status`, `status`, `response_excerpt` | SSRF guard + chữ ký `HMAC-SHA256` |
+
 ---
 
 ## 4. Chiến lược Migration (Flyway)
@@ -115,5 +149,13 @@ erDiagram
   - `V2__init_crm_and_sales.sql`
   - `V3__init_outsourcing_core.sql`
   - `V4__init_activities_notifications_audit.sql`
-  - `V5__enable_rls_policies.sql` (tách riêng script bật RLS để dễ review bảo mật và kiểm tra).
-- Tuyệt đối không sửa file migration đã chạy trên môi trường chung; mọi thay đổi sau đó tạo file `V6__...` mới.
+  - `V5__enable_rls_policies.sql`
+  - `V6__auth_lookup_functions.sql`
+  - `V7__invitation_lookup_functions.sql`
+  - `V8__init_commercial_core.sql`
+  - `V9__init_file_attachments.sql`
+  - `V10__init_email_outbox.sql`
+  - `V11__init_customer_success.sql`
+  - `V12__init_custom_fields_workflows_webhooks.sql`
+- **Toàn bộ bảng có `tenant_id` (từ `V1` đến `V12`) đều bật `ENABLE` và `FORCE ROW LEVEL SECURITY`.**
+- Tuyệt đối không sửa file migration đã chạy trên môi trường chung; mọi thay đổi tiếp theo tạo file `V13__...` mới.
