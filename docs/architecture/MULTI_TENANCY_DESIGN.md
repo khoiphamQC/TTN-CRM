@@ -1,6 +1,6 @@
 # MULTI_TENANCY_DESIGN.md — TTNCRM
 
-> **Phiên bản:** 1.0 | **Trạng thái:** Proposed for Review | **Phạm vi MVP:** Tier 1 — Shared SaaS  
+> **Phiên bản:** 2.0 | **Trạng thái:** Synchronized with `V1`–`V12` | **Phạm vi hiện tại:** Tier 1 — Shared SaaS (Tier 2 dự kiến Tuần 1 `v3.0`)  
 > Thiết kế cô lập dữ liệu đa tổ chức (Multi-Tenancy) tuân thủ [AGENTS.md](../../AGENTS.md#L68-L82).
 
 ---
@@ -50,7 +50,15 @@ HTTP Request
   ```
 
 ### 3.2. Chính sách RLS chuẩn (Fail-Closed)
-Áp dụng cho mọi bảng tenant-scoped (`leads`, `accounts`, `contacts`, `pipeline_stages`, `opportunities`, `requirement_briefs`, `delivery_handovers`, `handover_checklist_items`, `activities`, `tasks`, `notifications`, `audit_logs`, `tenant_memberships`, `tenant_invitations`):
+Áp dụng cho **toàn bộ bảng tenant-scoped (`V1`–`V12`)**:
+- Core (`V1`–`V5`): `tenant_memberships`, `tenant_invitations`, `leads`, `accounts`, `contacts`, `pipeline_stages`, `opportunities`, `requirement_briefs`, `delivery_handovers`, `handover_checklist_items`, `activities`, `tasks`, `notifications`, `audit_logs`.
+- Commercial, Storage & Async (`V8`–`V10`): `resource_estimations`, `estimation_items`, `quotations`, `quotation_items`, `contracts`, `contract_milestones`, `file_attachments`, `email_outbox`.
+- Post-Delivery & Automation (`V11`–`V12`): `customer_health_profiles`, `custom_field_definitions`, `custom_field_values`, `workflow_rules`, `workflow_executions`, `webhook_endpoints`, `webhook_deliveries`.
+
+- Ngoài RLS, **Object Storage (MinIO/S3)** bắt buộc cô lập key theo prefix `{tenantId}/{entityType}/{entityId}/...` và **tải file** bắt buộc kiểm tra thêm quyền đọc đối tượng cha (**intra-tenant IDOR protection**).
+- Background workers dùng hàm `SECURITY DEFINER` `list_tenant_ids_for_worker()` để lấy danh sách tenant rồi bind `set_config('app.current_tenant_id', :tenantId, true)` riêng cho từng tenant.
+- **Multi-org Switcher (`POST /api/v1/auth/switch-tenant`):** Xác thực membership `ACTIVE` trong tenant đích rồi cấp lại cặp JWT Access/Refresh cookie mới; từ chối `403 TENANT_ACCESS_DENIED` nếu không thuộc tổ chức.
+- **Fail-Fast JWT Secret:** `JwtService` từ chối khởi động nếu secret `< 32 bytes`, hoặc dùng secret mặc định `dev-only` khi bật profile `prod`/`production` hoặc `cookie.secure=true`.
 
 ```sql
 CREATE POLICY tenant_isolation_policy ON leads
@@ -67,7 +75,7 @@ CREATE POLICY tenant_isolation_policy ON leads
 ### 3.3. An toàn Connection Pool (HikariCP)
 - Tuyệt đối **không dùng `SET app.current_tenant_id`** ở mức session, vì HikariCP tái sử dụng connection giữa các request khác tenant.
 - Luôn dùng **`SET LOCAL`** (hoặc `set_config('app.current_tenant_id', :tenantId, true)` với `is_local = true`) **bên trong ranh giới `@Transactional`**. PostgreSQL tự động xóa biến `SET LOCAL` ngay khi transaction `COMMIT` hoặc `ROLLBACK`.
-- Tích hợp qua một `TenantAwareDataSource` hoặc `TransactionSynchronization` / AOP Aspect bọc quanh lớp Service `@Transactional`:
+- Thực thi tự động qua **`TenantRlsAspect`** bọc quanh `@Transactional` và gọi **`TenantRlsService.bindTenantToTransaction(tenantId)`** (`SELECT set_config('app.current_tenant_id', :tenantId, true)`).
   - Nếu `TenantContext.getTenantId()` có giá trị → gọi `SELECT set_config('app.current_tenant_id', ?, true)`.
   - Nếu là luồng hệ thống trước khi có tenant (Signup, Login, Accept Invite) → dùng `TenantContext` rỗng và chỉ thao tác qua các hàm/policy được phép rõ ràng.
 

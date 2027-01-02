@@ -1,9 +1,11 @@
-# TEST PLAN — TTNCRM (MVP Phase 1)
+# TEST PLAN — TTNCRM
 
-**Version:** 1.0  
-**Date:** 2026-12-17  
+**Version:** 2.0  
+**Date:** 2027-01-02  
 **Author:** khoiphamQC  
 **Security Classification:** Internal
+
+> **Baseline hiện tại (trên `main`):** `30/30` JUnit 5 + Live PostgreSQL RLS integration tests PASS · `11/11` Playwright E2E/Feature tests PASS · `57` Test Cases trong [TEST_CASES.csv](./TEST_CASES.csv) (đồng bộ Google Sheets `MVP Test Cases`). Kế hoạch mở rộng Playwright E2E cho Phase 3 xem tại [FEATURE_ROADMAP.md](../product/FEATURE_ROADMAP.md) (mốc **W2-1**).
 
 ---
 
@@ -12,6 +14,7 @@
 | Version | Change Date | By | Description |
 |---|---|---|---|
 | 1.0 | 2026-12-17 | khoiphamQC & AI Agent | Khởi tạo Test Plan chuẩn cho TTNCRM MVP Phase 1 (Slice 1 → Slice 5) |
+| 2.0 | 2027-01-02 | khoiphamQC & AI Agent | Đồng bộ phạm vi Phase 1–3 (`30` JUnit/RLS, `11` Playwright E2E, `57` Test Cases) |
 
 ### Approvers
 

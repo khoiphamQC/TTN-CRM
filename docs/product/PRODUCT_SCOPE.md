@@ -1,94 +1,58 @@
 # PRODUCT_SCOPE.md — TTNCRM
 
-> **Phiên bản:** 1.0 | **Trạng thái:** Approved (MVP Scope) | **Cập nhật:** 2026-12-15  
-> Tài liệu chốt phạm vi **MVP (Phase 1)** cho nền tảng **TTNCRM** nhằm kiểm soát scope chặt chẽ và tránh over-engineering.
+> **Phiên bản:** 2.0 | **Trạng thái:** Active (Phase 1–3 Progress) | **Cập nhật:** 2027-01-02  
+> Tài liệu chốt phạm vi tính năng **TTNCRM** từ MVP đến sản phẩm hoàn chỉnh **`v3.0.0`** (chi tiết lịch trình 2 tuần cuối xem tại [FEATURE_ROADMAP.md](./FEATURE_ROADMAP.md)).
 
 ---
 
-## 1. Mục tiêu MVP (Phase 1)
+## 1. Mục tiêu sản phẩm
 
-Xây dựng phiên bản **MVP Thực chiến** chạy ổn định end-to-end cho một doanh nghiệp IT Outsourcing / Software House theo mô hình **Tier 1 Shared SaaS (Multi-tenant)** trong kiến trúc **Core Modular Monolith**.
-
-MVP tập trung giải quyết trọn vẹn luồng nghiệp vụ cốt lõi từ lúc tiếp nhận khách hàng tiềm năng đến khi bàn giao dự án sang đội Delivery:
+Xây dựng nền tảng **Enterprise Hybrid SaaS CRM** hoàn chỉnh cho doanh nghiệp **IT Outsourcing / Software House** (chi phí \$0, 100% open-source), quản lý khép kín toàn bộ vòng đời khách hàng:
 
 ```text
-Đăng ký Org & Mời team
-  → Lead (Tiếp nhận)
-  → Convert thành Account + Contact + Opportunity
-  → Sales Pipeline + Activities/Tasks + Requirement Brief (Sales & Presales)
-  → Closed Won → Sales-to-Delivery Handover (Bàn giao cho Delivery)
+Lead → Account + Contact + Opportunity
+  → Pipeline Kanban (Custom Stages) + Brief + Custom Fields + Activities/Tasks/Email/.ics
+  → Resource Estimation → Quotation (Versioning + Duyệt + File S3)
+  → Closed Won → Contract & Payment Milestones + Sales-to-Delivery Handover
+  → Customer Success (Health Score, Renewal Alerts & Upselling)
+  → Dashboard KPI & Advanced Analytics (Revenue Forecasting)
 ```
 
 ---
 
-## 2. In-Scope — Phạm vi MVP (Phase 1)
+## 2. Trạng thái phạm vi tính năng
 
-### 2.1. Tenancy, AuthN & Onboarding
-- **Tier 1 Shared SaaS:** Cô lập dữ liệu giữa các Organization ở tầng Application và PostgreSQL (Row-Level Security).
-- **Self-service Signup:** Người dùng mới có thể đăng ký tài khoản và khởi tạo một Organization mới (mặc định trở thành `Org Admin`).
-- **Member Invitation:** `Org Admin` tạo invite link/code (copy chia sẻ nội bộ) để mời thành viên mới tham gia Organization với role chỉ định. *(Chưa gửi email tự động ở MVP).*
-- **Authentication:** Đăng nhập, đăng xuất, refresh/session an toàn, đổi mật khẩu.
+### 2.1. Phase 1 — MVP Core (✅ Hoàn thành 100%)
+- **Tenancy, AuthN & Onboarding:** Tier 1 Shared SaaS (`FORCE ROW LEVEL SECURITY`), Self-service Signup, Login/Logout/Refresh bằng JWT + HTTP-only Cookie, Invite Link 7 ngày.
+- **Authorization (RBAC 5 Role cố định):** `ORG_ADMIN`, `SALES_MANAGER`, `SALES_REP`, `PRESALES`, `DELIVERY` kèm Data Scope (**All** vs **Own / Assigned**).
+- **Core CRM & Sales Pipeline:** Lead Management & Atomic Convert, Account & Contact, Opportunity & Pipeline Kanban (6 stages mặc định), Activities & Tasks.
+- **IT Outsourcing Core:** `Requirement Brief` (1-1 với Opportunity), `Sales-to-Delivery Handover` (checklist & vòng đời `PENDING → IN_REVIEW → ACCEPTED / REJECTED`).
+- **Vận hành cơ bản:** Dashboard KPI theo vai trò, In-app Notification, Audit Log bất biến.
 
-### 2.2. Authorization (RBAC cố định)
-Hỗ trợ **5 Role cố định** trong phạm vi Organization với Data Scope cơ bản (**All in Org** vs **Own / Assigned**):
+### 2.2. Phase 2 — Commercial & Nền tảng mở rộng (✅ Hoàn thành 100%)
+- **Commercial Core (`V8`):** `Resource Estimation` (man-days, `DECIMAL`), `Quotation` (auto-versioning, phê duyệt `ORG_ADMIN`/`SALES_MANAGER`), `Contract & Payment Milestones` (`PLANNED → INVOICED → PAID`).
+- **File Attachments (`V9`):** Upload/tải/xóa file qua S3/MinIO cô lập path `{tenantId}/{entityType}/{entityId}/...`, whitelist định dạng, tối đa 10MB, kiểm tra quyền intra-tenant IDOR.
+- **Async Email Worker (`V10`):** Outbox Pattern + RabbitMQ + Dead-Letter Queue + SMTP/Mailpit + `DueReminderWorker` (nhắc hạn task/milestone chống trùng bằng `dedup_key`).
+- **Multi-org Switcher & Custom Pipeline Stages:** Chuyển nhanh Organization (cấp lại JWT/Cookie) và tùy biến stages (thêm/sửa/sắp xếp/xóa an toàn).
+- **Advanced Analytics & Revenue Forecasting:** Weighted Pipeline, dự báo doanh thu 3/6/12 tháng, Stage Breakdown, Loss Reason Analysis, Avg Sales Cycle, Sales Rep Leaderboard.
 
-| Role | Phạm vi truy cập chính trong MVP |
-|---|---|
-| `Org Admin` | Quản lý thành viên, invite, cấu hình Organization và toàn bộ dữ liệu trong Org |
-| `Sales Manager` | Xem/quản lý toàn bộ Lead, Account, Contact, Opportunity, Handover và Dashboard team |
-| `Sales Rep` | Quản lý Lead, Account, Contact, Opportunity, Activity được giao hoặc do mình tạo |
-| `Presales` | Xem Opportunity được phân công/liên quan; tạo và cập nhật `Requirement Brief` |
-| `Delivery` | Tiếp nhận, xem và xác nhận `Sales-to-Delivery Handover` cho các deal `Closed Won` |
+### 2.3. Phase 3 — Đợt 1–3 & Security Hardening (✅ Hoàn thành 100%)
+- **Customer Success, Renewal & Upselling (`V11`):** Theo dõi hợp đồng sau bàn giao, `Health Score` (0–100), cảnh báo hết hạn `≤30 ngày`, tạo nhanh `Upsell Opportunity`.
+- **Custom Fields, Workflow Automation & Webhooks (`V12`):** Trường động `JSONB` (`TEXT`/`NUMBER`/`DATE`/`SELECT`) cho `LEAD`/`OPPORTUNITY`, rule engine (`LEAD_CREATED`/`OPPORTUNITY_WON`/`OPPORTUNITY_LOST` → `CREATE_TASK`/`SEND_NOTIFICATION`/`DISPATCH_WEBHOOK`), Webhooks ký `HMAC-SHA256` kèm SSRF guard.
+- **Calendar `.ics` & Outbound Email:** Xuất lịch họp RFC 5545 (`.ics`) tương thích Google Calendar / Outlook / Apple Calendar; gửi email trực tiếp từ `Lead`/`Opportunity` qua Email Outbox.
+- **Security Hardening:** Vá intra-tenant IDOR tải file, RBAC cho đọc Webhook/Workflow, fail-fast JWT Secret trên production, chặn CGNAT `100.64.0.0/10`.
 
-### 2.3. Core CRM & Sales Pipeline
-- **Lead Management:** Tạo, xem, sửa, tìm kiếm, lọc, gán người phụ trách (`Assign`), cập nhật trạng thái Lead, và **Convert Lead** (tạo đồng thời `Account`, `Contact`, `Opportunity` nếu chưa có).
-- **Account & Contact Management:** Quản lý thông tin công ty khách hàng (`Account`) và danh sách người liên hệ (`Contact`) thuộc Account.
-- **Opportunity & Sales Pipeline:**
-  - Bộ **Stage mặc định cố định** (ví dụ: `New` → `Discovery` → `Proposal & Estimation` → `Negotiation` → `Closed Won` / `Closed Lost`).
-  - Hỗ trợ xem danh sách và kéo/chuyển Stage (Kanban hoặc Stage selector), ghi nhận giá trị dự kiến, xác suất, ngày dự kiến chốt và lý do thua (`Lost Reason`).
-- **Activity & Task Management:** Ghi nhận lịch sử tương tác (`Call`, `Meeting`, `Note`) và tạo `Task` nhắc việc gắn với Lead hoặc Opportunity.
-
-### 2.4. IT Outsourcing Core (Điểm khác biệt MVP)
-- **Requirement Brief (gắn Opportunity):**
-  - Lưu trữ tóm tắt bài toán khách hàng: mô tả phạm vi, loại sản phẩm (Web/Mobile/System), tech stack dự kiến, timeline mong muốn, ngân sách dự kiến, ghi chú kỹ thuật từ `Presales`.
-- **Sales-to-Delivery Handover (khi Opportunity = `Closed Won`):**
-  - Tạo bản ghi Handover gắn với Opportunity đã thắng.
-  - Bao gồm thông tin tóm tắt dự án, liên kết sang `Requirement Brief`, các cam kết/lưu ý quan trọng, danh sách checklist bàn giao cơ bản, và trạng thái tiếp nhận (`Pending` → `In Review` → `Accepted`) cho `Delivery`.
-
-### 2.5. Hỗ trợ vận hành & Báo cáo cơ bản
-- **Dashboard KPI cơ bản:** Tổng số Lead mới, tổng số & giá trị Opportunity theo từng Stage, tỉ lệ Win/Loss, số Task quá hạn/sắp tới hạn, số Handover chờ tiếp nhận.
-- **In-app Notification:** Thông báo trong ứng dụng cho các sự kiện chính (được giao Lead/Opportunity, được phân công Presales, có Handover mới cho Delivery, Task đến hạn). *(Chưa gửi email/push ngoài).*
-- **Audit Log cơ bản:** Ghi nhận ai đã làm gì, lúc nào cho các hành động trọng yếu (tạo/xóa/chuyển quyền thành viên, convert Lead, đổi Stage Opportunity, tạo/xác nhận Handover).
+### 2.4. Phần còn lại của lộ trình 2 tuần tới `v3.0.0` (⏳ Xem [FEATURE_ROADMAP.md](./FEATURE_ROADMAP.md))
+- Custom RBAC Matrix (`V13`), Redis Rate-Limiting & CSRF Hardening.
+- Tier 2 Dedicated Database Routing (kiểm chứng với 2 DB PostgreSQL trong Docker).
+- UI/UX Polish `v3.0` (Collapsible Sidebar, Full-width Crisp Light) & Print/PDF View cho Quotation/Contract.
+- Full-Coverage Playwright E2E, Production Profile, Deployment/Backup Docs & Release tag `v3.0.0`.
 
 ---
 
-## 3. Out-of-Scope — Dời sang Phase 2+
+## 3. Out-of-Scope (Chủ động loại khỏi `v3.0.0`)
 
-Các hạng mục sau **không làm trong MVP** (tránh phình scope và over-engineering):
-
-### Nghiệp vụ IT Outsourcing mở rộng (Phase 2)
-- Resource Estimation chi tiết (bảng man-day theo từng vị trí/cấp bậc).
-- Proposal Builder, Quotation (bảng giá nhiều phiên bản, xuất PDF), Contract & Milestone thanh toán.
-- Customer Success, Renewal & Upselling.
-
-### Nền tảng & Hạ tầng nâng cao (Phase 2+)
-- **Satellite Services:** Tách `Notification / Email Worker` (RabbitMQ + Outbox Pattern + SMTP thật) hoặc `AI Service`.
-- **File Upload / Object Storage:** Đính kèm tài liệu vào Requirement Brief / Proposal / Handover (S3 / MinIO).
-- **Tier 2 (Dedicated DB) & Tier 3 (Dedicated Deployment):** Chỉ triển khai hạ tầng khi có nhu cầu Enterprise thực tế.
-- **Multi-org Switcher:** UX chuyển đổi qua lại giữa nhiều Organization cho 1 user.
-
-### Advanced Capabilities (Phase 2+)
-- Custom Fields, Custom Pipeline Stages, Custom RBAC Matrix.
-- Workflow Automation (rule engine If-This-Then-That).
-- Email & Calendar Integration (Gmail/Outlook/Google Calendar), Webhooks.
-- AI Capabilities (AI Assistant, Meeting Summary, Email Assistant, Lead Scoring).
-- Advanced Analytics (Revenue Forecasting, Cohort/Loss analysis).
-
----
-
-## 4. Tiêu chí hoàn thành MVP (MVP Exit Criteria)
-
-1. Hoàn thành trọn vẹn luồng end-to-end: Đăng ký Org → Mời thành viên → Tạo & Convert Lead → Cập nhật Requirement Brief → Chuyển Opportunity sang `Closed Won` → Delivery xác nhận Handover.
-2. Đảm bảo **Data Isolation (Tier 1)**: Mọi API nghiệp vụ đều có automated tests chứng minh không rò rỉ dữ liệu cross-tenant.
-3. Đảm bảo phân quyền đúng theo **5 Role** cố định ở cả Backend (chính) và Frontend (UX).
-4. Tài liệu API (`docs/api/openapi.yaml`) và tài liệu Database/Multi-tenancy đồng bộ với code thực tế.
+Các hạng mục sau **không đưa vào `v3.0.0`** nhằm giữ nguyên tắc **\$0 chi phí, không phụ thuộc bên thứ 3 và tránh over-engineer**:
+- **AI Capabilities (API ngoài):** AI Assistant, Meeting Summary, Lead Scoring cần API key trả phí/bên ngoài.
+- **Gmail / Outlook / Google Calendar OAuth 2 chiều:** Đòi hỏi domain thương mại & kiểm định bảo mật CASA (đã thay thế bằng chuẩn `.ics` + SMTP Outbox).
+- **Tier 3 Dedicated Deployment / Kubernetes:** Chỉ triển khai khi có khách hàng Enterprise thuê hạ tầng riêng thực tế.

@@ -48,7 +48,9 @@
 
 ---
 
-## Tính năng cốt lõi (Phase 1 &amp; Phase 2)
+## Tính năng cốt lõi (Phase 1 – Phase 3)
+
+> Xem lộ trình hoàn thiện **`v3.0.0`** trong 2 tuần tới tại **[docs/product/FEATURE_ROADMAP.md](./docs/product/FEATURE_ROADMAP.md)** · Phạm vi: [PRODUCT_SCOPE.md](./docs/product/PRODUCT_SCOPE.md) · Thiết kế DB: [DATABASE_DESIGN.md](./docs/architecture/DATABASE_DESIGN.md) · Multi-Tenancy: [MULTI_TENANCY_DESIGN.md](./docs/architecture/MULTI_TENANCY_DESIGN.md) · Business Rules: [BUSINESS_RULES.md](./docs/business/BUSINESS_RULES.md) · Test Plan: [TEST_PLAN.md](./docs/testing/TEST_PLAN.md).
 
 Các CRM phổ thông thường dừng lại ở bước chốt deal, khiến doanh nghiệp **IT Outsourcing** bị đứt gãy thông tin giữa **Sales**, **Presales** và **Delivery**. **TTNCRM** giải quyết trọn vòng đời trên kiến trúc **Multi-Tenant Fail-Closed**:
 
