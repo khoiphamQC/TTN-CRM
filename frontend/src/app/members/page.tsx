@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { AlertCircle, Check, Copy, Link2, Trash2 } from "lucide-react";
+import { AlertCircle, Check, Copy, Link2, Shield, Trash2, Users } from "lucide-react";
 import { ApiError } from "@/lib/api-client";
 import { useCurrentUser, useLogout } from "@/features/auth/use-auth";
 import {
@@ -20,6 +20,7 @@ import {
   useUpdateMember,
 } from "@/features/members/use-members";
 import { AppShell } from "@/components/layout/app-shell";
+import { RbacMatrixPanel } from "@/components/members/rbac-matrix-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,12 +41,15 @@ export default function MembersPage() {
   const logout = useLogout();
 
   const isOrgAdmin = session?.role === "ORG_ADMIN";
+  const canViewRbac =
+    session?.role === "ORG_ADMIN" || session?.role === "SALES_MANAGER";
   const membersQuery = useMembers(Boolean(session));
   const invitationsQuery = usePendingInvitations(Boolean(session && isOrgAdmin));
   const updateMember = useUpdateMember();
   const createInvitation = useCreateInvitation();
   const revokeInvitation = useRevokeInvitation();
 
+  const [activeTab, setActiveTab] = useState<"members" | "rbac">("members");
   const [generatedLink, setGeneratedLink] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [memberError, setMemberError] = useState<string | null>(null);
@@ -160,6 +164,49 @@ export default function MembersPage() {
         </Badge>
       </div>
 
+      {canViewRbac && (
+        <div
+          role="tablist"
+          aria-label="Quản lý thành viên và phân quyền"
+          className="mt-5 inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "members"}
+            onClick={() => setActiveTab("members")}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              activeTab === "members"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            Thành viên &amp; Invite
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "rbac"}
+            onClick={() => setActiveTab("rbac")}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              activeTab === "rbac"
+                ? "bg-white text-slate-900 shadow-xs"
+                : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+            Phân quyền (RBAC Matrix)
+          </button>
+        </div>
+      )}
+
+      {activeTab === "rbac" && canViewRbac ? (
+        <div className="mt-5">
+          <RbacMatrixPanel canEdit={isOrgAdmin} />
+        </div>
+      ) : (
+        <>
       {memberError && (
         <div
           role="alert"
@@ -421,6 +468,8 @@ export default function MembersPage() {
           </div>
         )}
       </div>
+        </>
+      )}
     </AppShell>
   );
 }

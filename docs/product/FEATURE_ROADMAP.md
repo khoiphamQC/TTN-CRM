@@ -56,10 +56,10 @@ Mỗi mốc dưới đây tương ứng **1 nhánh feature riêng + 1 Pull Reque
 
 ### Tuần 1 — Hoàn thiện Enterprise Architecture & Nâng tầm UI/UX
 
-- [ ] **W1-1 (Ngày 1–2): Custom RBAC Matrix, Redis Rate-Limiting & CSRF Hardening**
+- [x] **W1-1 (Ngày 1–2): Custom RBAC Matrix, Redis Rate-Limiting & CSRF Hardening**
   - **Hạ tầng (\$0):** Thêm `redis:7-alpine` vào `compose.yml` (tùy chọn bật bằng env flag để unit test vẫn chạy không cần Redis).
   - **Bảo mật:** Rate-limit các endpoint public (`/api/v1/auth/login`, `/signup`, `/invitations/preview`, `/invitations/accept`); kiểm tra `Origin`/`Referer` cho request thay đổi trạng thái dùng Cookie (CSRF defense-in-depth).
-  - **Nghiệp vụ (`V13`):** Bảng `role_permissions` (`FORCE RLS`) cho phép `ORG_ADMIN` bật/tắt quyền chi tiết theo role trong Organization (khóa cứng chống tự gỡ quyền admin của chính `ORG_ADMIN`).
+  - **Nghiệp vụ (`V13`):** Bảng `tenant_role_permissions` (`FORCE RLS`) cho phép `ORG_ADMIN` bật/tắt quyền chi tiết theo role trong Organization (khóa cứng chống tự gỡ quyền admin của chính `ORG_ADMIN`).
   - **Exit Criteria:** Integration tests pass cho rate-limit, cross-tenant RBAC matrix và chống tự khóa `ORG_ADMIN`.
 
 - [ ] **W1-2 (Ngày 3–4): Tier 2 Dedicated Database Routing**

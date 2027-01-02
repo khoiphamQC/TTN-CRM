@@ -1,9 +1,9 @@
 <div align="center">
-  <img src="./docs/assets/ttncrm-logo.svg" width="84" alt="TTNCRM logo" />
+  <img src="./docs/assets/ttncrm-logo.svg" width="76" alt="TTNCRM logo" />
   <h1>TTNCRM</h1>
   <p>
-    <strong>Enterprise Hybrid SaaS CRM dành cho IT Outsourcing & Software House</strong><br />
-    Quản lý khép kín từ tiếp nhận <strong>Lead</strong>, <strong>Requirement Brief</strong>, <strong>Estimation &amp; Quotation</strong>, <strong>Contract &amp; Milestones</strong> đến bàn giao <strong>Delivery Handover</strong>.
+    <strong>Hybrid SaaS CRM dành cho IT Outsourcing &amp; Software House</strong><br />
+    Quản lý khép kín từ tiếp nhận <strong>Lead</strong> → <strong>Báo giá &amp; Hợp đồng</strong> → <strong>Bàn giao Delivery</strong> → <strong>Chăm sóc &amp; Gia hạn</strong>.
   </p>
 
   <p>
@@ -13,17 +13,8 @@
     <img src="https://img.shields.io/badge/Java-21_LTS-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 21" />
     <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
     <img src="https://img.shields.io/badge/PostgreSQL-16_RLS-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16 RLS" />
-    <img src="https://img.shields.io/badge/MinIO-S3_Storage-C72E49?style=flat-square&logo=minio&logoColor=white" alt="MinIO S3" />
-    <img src="https://img.shields.io/badge/RabbitMQ-Email_Worker-FF6600?style=flat-square&logo=rabbitmq&logoColor=white" alt="RabbitMQ" />
-  </p>
-
-  <p>
-    <a href="./docs/product/PRODUCT_SCOPE.md">Product Scope</a> ·
-    <a href="./docs/business/BUSINESS_RULES.md">Business Rules</a> ·
-    <a href="./docs/architecture/DATABASE_DESIGN.md">Database Design</a> ·
-    <a href="./docs/architecture/MULTI_TENANCY_DESIGN.md">Multi-Tenancy RLS</a> ·
-    <a href="./docs/api/openapi.yaml">OpenAPI</a> ·
-    <a href="./docs/testing/TEST_CASES.csv">Test Cases</a>
+    <img src="https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis 7" />
+    <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker" />
   </p>
 </div>
 
@@ -32,11 +23,11 @@
 ## Giao diện thực tế
 
 <p align="center">
-  <img src="./docs/assets/screen-dashboard.png" alt="TTNCRM Dashboard KPI" width="100%" />
+  <img src="./docs/assets/screen-dashboard.png" alt="TTNCRM Dashboard" width="100%" />
 </p>
 
 <details>
-  <summary>Xem thêm màn hình Sales Pipeline Kanban &amp; Delivery Handovers</summary>
+  <summary>Xem thêm màn hình Sales Pipeline &amp; Delivery Handovers</summary>
   <br />
   <p align="center">
     <img src="./docs/assets/screen-pipeline.png" alt="Sales Pipeline Kanban" width="100%" />
@@ -48,99 +39,99 @@
 
 ---
 
-## Tính năng cốt lõi (Phase 1 – Phase 3)
+## Hướng dẫn sử dụng nhanh
 
-> Xem lộ trình hoàn thiện **`v3.0.0`** trong 2 tuần tới tại **[docs/product/FEATURE_ROADMAP.md](./docs/product/FEATURE_ROADMAP.md)** · Phạm vi: [PRODUCT_SCOPE.md](./docs/product/PRODUCT_SCOPE.md) · Thiết kế DB: [DATABASE_DESIGN.md](./docs/architecture/DATABASE_DESIGN.md) · Multi-Tenancy: [MULTI_TENANCY_DESIGN.md](./docs/architecture/MULTI_TENANCY_DESIGN.md) · Business Rules: [BUSINESS_RULES.md](./docs/business/BUSINESS_RULES.md) · Test Plan: [TEST_PLAN.md](./docs/testing/TEST_PLAN.md).
-
-Các CRM phổ thông thường dừng lại ở bước chốt deal, khiến doanh nghiệp **IT Outsourcing** bị đứt gãy thông tin giữa **Sales**, **Presales** và **Delivery**. **TTNCRM** giải quyết trọn vòng đời trên kiến trúc **Multi-Tenant Fail-Closed**:
-
-- **Core CRM &amp; Sales Pipeline:** `Lead` → `Convert (Account + Contact + Opportunity)` → `Pipeline Kanban` (hỗ trợ **Custom Pipeline Stages**: thêm, sửa, sắp xếp, xóa an toàn) → `Activities &amp; Tasks` → `Dashboard KPI` &amp; **Advanced Analytics** (`Revenue Forecast`, `Stage Breakdown`, `Loss Reason Analysis`, `Sales Rep Leaderboard`).
-- **Multi-org Workspace Switcher:** Tài khoản thuộc nhiều Organization có thể chuyển nhanh trực tiếp từ sidebar với cơ chế cấp lại JWT/Refresh Cookie cô lập tuyệt đối theo tenant đích.
-- **IT Outsourcing &amp; Commercial Core:** `Requirement Brief` (1-1) → `Resource Estimation` (tính man-days &amp; cost bằng `DECIMAL`) → `Quotation` (auto-versioning, phê duyệt `ORG_ADMIN`/`SALES_MANAGER`) → `Contract &amp; Payment Milestones` (`PLANNED → INVOICED → PAID`) → `Delivery Handover` kèm checklist → **Customer Success &amp; Renewal** (`Health Score`, cảnh báo gia hạn `≤30d`, tạo nhanh `Upsell Opportunity`).
-- **File Attachments (S3 / MinIO):** Đính kèm tài liệu cho `Requirement Brief`, `Quotation`, `Contract`; cô lập path `{tenantId}/{entityType}/{entityId}/...` và kiểm soát định dạng an toàn.
-- **Async Email Worker (Outbox + RabbitMQ + SMTP/Mailpit):** Tự động gửi email mời thành viên, thông báo duyệt báo giá và quét nhắc hạn Task/Milestone có chống trùng (`dedup_key`) và retry backoff.
-- **Custom Fields, Workflow Automation &amp; Webhooks:** Trường động JSONB cho `LEAD`/`OPPORTUNITY` có validate kiểu/bắt buộc; rule tự động (`LEAD_CREATED`, `OPPORTUNITY_WON`, `OPPORTUNITY_LOST` → `CREATE_TASK`/`SEND_NOTIFICATION`/`DISPATCH_WEBHOOK`); Webhook ký `HMAC-SHA256` kèm SSRF guard.
-- **Calendar iCalendar (`.ics`) &amp; Outbound CRM Email:** Gửi email trực tiếp từ `Lead`/`Opportunity` qua Email Outbox (lưu vào `Activities Timeline`), đặt lịch họp chuẩn RFC 5545 xuất file `.ics` tương thích Google Calendar / Outlook / Apple Calendar.
-- **Cô lập dữ liệu tuyệt đối:** PostgreSQL `FORCE ROW LEVEL SECURITY` (`V1`–`V12`) kết hợp DB role `ttncrm_app` (`NOBYPASSRLS`) và phân quyền 5 roles (`ORG_ADMIN`, `SALES_MANAGER`, `SALES_REP`, `PRESALES`, `DELIVERY`).
+1. **Khởi tạo công ty &amp; phân quyền:** Đăng ký Organization mới tại `/signup` (tự động nhận quyền `ORG_ADMIN` và 6 stage pipeline mẫu). Mời thành viên và tùy chỉnh quyền chi tiết từng vai trò tại `/members`. Tài khoản thuộc nhiều công ty có thể chuyển nhanh ngay trên thanh bên.
+2. **Tiếp nhận Lead &amp; quản lý Pipeline:** Tạo Lead tại `/leads`, chuyển đổi thành `Account + Contact + Opportunity`, kéo thả deal trên bảng Kanban `/pipeline` và tùy biến các cột giai đoạn theo quy trình riêng.
+3. **Bóc tách yêu cầu &amp; Báo giá:** Mở chi tiết Opportunity để viết `Requirement Brief`, ước lượng man-day (`Estimation`), lập và duyệt `Quotation` (tự đánh số phiên bản) và đính kèm tài liệu kỹ thuật qua MinIO/S3.
+4. **Hợp đồng, Thu tiền &amp; Bàn giao:** Khi deal chốt `Closed Won`, tạo `Contract` kèm các mốc thanh toán (`PLANNED → INVOICED → PAID`) và lập phiếu `Delivery Handover` có checklist để đội Delivery tiếp nhận.
+5. **Chăm sóc khách hàng &amp; Tự động hóa:** Theo dõi `Health Score` và cảnh báo gia hạn tại `/customer-success`, tạo rule tự động / webhook tại `/automation`, gửi email hoặc đặt lịch họp tải file `.ics` ngay trong lịch sử hoạt động của deal.
 
 ---
 
-## Kiến trúc hệ thống
+## Kiến trúc &amp; Cơ sở dữ liệu
 
 ```mermaid
 flowchart LR
-    UI["Next.js 16 + TypeScript\n(App Shell • TanStack Query • Zod)"] -->|HTTP-only Cookie / REST| API["Spring Boot Modular Monolith\n(CRM • Sales • Commercial • Attachment • Notification)"]
-    API -->|SET LOCAL app.current_tenant_id| DB[("PostgreSQL 16\nFlyway V1–V10 + FORCE RLS")]
-    API -->|S3 API / Tenant Prefix| S3[("MinIO\nObject Storage")]
-    API -->|Outbox Relay| MQ["RabbitMQ\n(Exchange + DLQ)"]
-    MQ -->|Email Consumer| SMTP["SMTP / Mailpit"]
+    UI["Next.js 16 (Web App)\n:3000"] -->|HTTP-only Cookie / CSRF Check| API["Spring Boot 3.4 API\nJava 21 • :8080"]
+    API -->|SET LOCAL tenant_id| DB[("PostgreSQL 16\nFlyway V1–V13 • FORCE RLS\n:5432")]
+    API -->|Rate Limit| REDIS[("Redis 7\n:6379")]
+    API -->|S3 API / Tenant Prefix| S3[("MinIO S3\n:9000")]
+    API -->|Outbox Relay| MQ["RabbitMQ\n:5672"]
+    MQ -->|SMTP| MAIL["Mailpit\n:8025"]
 ```
 
-| Nền tảng cốt lõi | Đặc tả kỹ thuật |
+### Cấu trúc Database (`PostgreSQL 16` + Flyway `V1`–`V13`)
+
+Mọi bảng nghiệp vụ đều gắn `tenant_id` và bật **`FORCE ROW LEVEL SECURITY`** (fail-closed: không có `app.current_tenant_id` thì trả về 0 dòng).
+
+| Migration | Nhóm bảng chính |
 |---|---|
-| **Multi-Tenancy Fail-Closed** | Xác thực JWT + HTTP-only Cookie; cô lập mọi bảng theo `tenant_id` qua `FORCE ROW LEVEL SECURITY`. |
-| **Modular Monolith (Java 21)** | Tách rõ ranh giới `identity`, `tenancy`, `crm`, `sales`, `activities`, `outsourcing`, `commercial`, `attachment`, `notification`, `reporting`. |
-| **Async Outbox &amp; Object Storage** | Giao tiếp S3-compatible qua MinIO; gửi email tin cậy theo Outbox Pattern + RabbitMQ + Dead-Letter Queue. |
-| **Quality &amp; Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests (`30` tests), Playwright E2E/Feature suite (`11` tests), TypeScript strict &amp; CI. |
-
----
-
-## Tech Stack
+| `V1` – `V2` | `tenants`, `users`, `memberships`, `invitations`, `leads`, `accounts`, `contacts`, `pipeline_stages`, `opportunities` |
+| `V3` – `V4` | `requirement_briefs`, `delivery_handovers`, `activities`, `notifications`, `audit_logs` |
+| `V5` – `V7` | Chính sách `FORCE RLS` &amp; các hàm `SECURITY DEFINER` phục vụ xác thực/invite |
+| `V8` – `V10` | `resource_estimations`, `quotations`, `contracts`, `payment_milestones`, `file_attachments` (S3), `email_outbox` |
+| `V11` – `V13` | `customer_health_profiles`, `custom_field_definitions`, `workflow_rules`, `webhooks`, `tenant_role_permissions` |
 
 <p align="left">
-  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,java,spring,hibernate,postgres,rabbitmq,docker,githubactions&perline=11" alt="TTNCRM Tech Stack" />
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,java,spring,hibernate,postgres,redis,rabbitmq,docker,githubactions&perline=12" alt="TTNCRM Tech Stack" />
 </p>
-
-- **Frontend:** Next.js 16, React, TypeScript (`strict`), Tailwind CSS, TanStack Query, React Hook Form, Zod
-- **Backend:** Java 21 LTS, Spring Boot 3.4, Spring Security (JWT), Spring Data JPA / Hibernate, Spring AMQP, Spring Mail, AWS S3 SDK v2, Flyway, OpenAPI
-- **Infra &amp; QA:** PostgreSQL 16 (`FORCE RLS`), MinIO (S3), RabbitMQ 3.13, Mailpit (SMTP test), Podman / Docker Compose, Playwright, GitHub Actions
 
 ---
 
-## Chạy hệ thống
+## Chạy sản phẩm
 
-### 1. Full Stack bằng Docker / Podman (1 lệnh)
+### Cách 1: Chạy trọn bộ bằng Docker / Podman (1 lệnh)
 
 ```bash
 podman compose up -d --build
 # (hoặc: docker compose up -d --build)
 ```
 
-| Service | URL mặc định | Ghi chú |
+| Service | Địa chỉ mặc định | Công dụng |
 |---|---|---|
-| **Web App (Next.js)** | http://localhost:3000 | Giao diện CRM |
-| **Backend API &amp; Swagger** | http://localhost:8080/swagger-ui.html | REST API &amp; OpenAPI docs |
+| **Web App** | http://localhost:3000 | Giao diện TTNCRM |
+| **Backend API &amp; Swagger** | http://localhost:8080/swagger-ui.html | REST API &amp; tài liệu OpenAPI |
+| **PostgreSQL 16** | `localhost:5432` | Cơ sở dữ liệu chính (`ttncrm`) |
+| **Redis 7** | `localhost:6379` | Rate-limiting cho endpoint xác thực |
+| **MinIO Console** | http://localhost:9001 | Kho lưu trữ file đính kèm S3 (`API :9000`) |
 | **Mailpit Web UI** | http://localhost:8025 | Hộp thư kiểm thử email local (`SMTP :1025`) |
-| **MinIO Console** | http://localhost:9001 | Quản lý file S3 (`API :9000`) |
-| **RabbitMQ Management** | http://localhost:15672 | Giám sát queue `ttncrm.email.queue` &amp; `dlq` |
+| **RabbitMQ UI** | http://localhost:15672 | Quản lý hàng đợi gửi email bất đồng bộ |
+
+> Lưu ý: Tài khoản demo nội bộ chỉ dùng khi dev local; tuyệt đối giữ bí mật `TTNCRM_JWT_SECRET` (≥ 32 ký tự) khi triển khai môi trường thật.
 
 <details>
-<summary>2. Chế độ Dev nhanh (chỉ chạy Infra bằng Docker + chạy code trực tiếp)</summary>
+  <summary>Cách 2: Chạy chế độ Dev (chỉ bật DB/Infra bằng Docker)</summary>
 
 ```bash
-# 1. Khởi chạy hạ tầng dev (PostgreSQL + MinIO + RabbitMQ + Mailpit)
-podman compose up -d postgres minio rabbitmq mailpit
+# 1. Bật hạ tầng nền (PostgreSQL, MinIO, RabbitMQ, Mailpit, Redis)
+podman compose up -d postgres minio rabbitmq mailpit redis
 
-# 2. Backend (Spring Boot — :8080)
-podman run --rm --network host -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" -w /app docker.io/library/eclipse-temurin:21-jdk ./mvnw spring-boot:run
+# 2. Chạy Backend (:8080)
+podman run --rm --network host \
+  -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" -w /app \
+  docker.io/library/eclipse-temurin:21-jdk ./mvnw spring-boot:run
 
-# 3. Frontend (Next.js — :3000)
+# 3. Chạy Frontend (:3000)
 cd frontend && npm install && npm run dev
 ```
 
 </details>
 
----
-
-## Kiểm thử (Verification)
+<details>
+  <summary>Lệnh kiểm thử (Verification)</summary>
 
 ```bash
-# Backend Unit & Live PostgreSQL RLS Integration Tests
-podman run --rm --network host -e TTNCRM_IT_ENABLED=true -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" -w /app docker.io/library/eclipse-temurin:21-jdk ./mvnw test
+# Backend: Unit & Live PostgreSQL RLS Integration Tests
+podman run --rm --network host -e TTNCRM_IT_ENABLED=true \
+  -v "$PWD/backend:/app:Z" -v "$HOME/.m2:/root/.m2:Z" -w /app \
+  docker.io/library/eclipse-temurin:21-jdk ./mvnw test
 
-# Frontend Typecheck, Lint & Production Build
+# Frontend: Typecheck, Lint & Build
 cd frontend && npx next typegen && npx tsc --noEmit && npm run lint && npm run build
 
-# Playwright E2E & Feature Tests (khi app đang chạy tại :3000)
+# Playwright E2E (khi ứng dụng đang chạy tại :3000)
 cd tests && npx playwright test
 ```
+
+</details>

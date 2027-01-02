@@ -1,5 +1,7 @@
 package com.ttncrm.success.application;
 
+import com.ttncrm.authorization.application.RbacService;
+import com.ttncrm.authorization.domain.PermissionKey;
 import com.ttncrm.commercial.application.ContractService;
 import com.ttncrm.commercial.domain.ContractStatus;
 import com.ttncrm.commercial.web.CommercialDtos.ContractResponse;
@@ -40,17 +42,20 @@ public class CustomerSuccessService {
     private final ContractService contractService;
     private final OpportunityService opportunityService;
     private final AuditLogService auditLogService;
+    private final RbacService rbacService;
 
     public CustomerSuccessService(
             CustomerHealthProfileRepository profileRepository,
             ContractService contractService,
             OpportunityService opportunityService,
-            AuditLogService auditLogService
+            AuditLogService auditLogService,
+            RbacService rbacService
     ) {
         this.profileRepository = profileRepository;
         this.contractService = contractService;
         this.opportunityService = opportunityService;
         this.auditLogService = auditLogService;
+        this.rbacService = rbacService;
     }
 
     @Transactional(readOnly = true)
@@ -92,6 +97,7 @@ public class CustomerSuccessService {
     @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER', 'SALES_REP', 'DELIVERY')")
     public CustomerSuccessContractItem updateHealth(UUID contractId, UpdateHealthRequest request) {
         TenantPrincipal principal = requirePrincipal();
+        rbacService.requirePermission(PermissionKey.CUSTOMER_SUCCESS_WRITE);
         ContractResponse contract = requireAccessibleContract(contractId);
 
         LocalDate targetDate = request.renewalTargetDate() != null

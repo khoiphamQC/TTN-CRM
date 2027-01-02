@@ -805,6 +805,43 @@ paths:
       responses:
         "204":
           description: Stage deleted
+  /api/v1/rbac/matrix:
+    get:
+      summary: Get custom RBAC permission matrix for current organization (ORG_ADMIN/SALES_MANAGER)
+      tags: [Authorization]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Role permission matrix with lock metadata
+    put:
+      summary: Update custom RBAC permission overrides (ORG_ADMIN only, blocks ORG_ADMIN lockout with 409)
+      tags: [Authorization]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Updated RBAC matrix
+        "409":
+          description: ORG_ADMIN_LOCKED
+  /api/v1/rbac/matrix/reset:
+    post:
+      summary: Reset custom RBAC matrix to system defaults (ORG_ADMIN only)
+      tags: [Authorization]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Default RBAC matrix restored
+  /api/v1/rbac/my-permissions:
+    get:
+      summary: Get effective permissions for the authenticated user role in current tenant
+      tags: [Authorization]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Current user effective permission keys
 components:
   securitySchemes:
     cookieAuth:
