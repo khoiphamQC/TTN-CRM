@@ -142,7 +142,8 @@ public class RequirementBriefService {
     @Transactional(readOnly = true)
     public void verifyExistsForTenant(UUID briefId) {
         UUID tenantId = requirePrincipal().tenantId();
-        briefRepository.findByIdAndTenantId(briefId, tenantId)
+        var brief = briefRepository.findByIdAndTenantId(briefId, tenantId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "BRIEF_NOT_FOUND", "Không tìm thấy Requirement Brief"));
+        opportunityService.verifyReadAccess(brief.getOpportunityId());
     }
 }

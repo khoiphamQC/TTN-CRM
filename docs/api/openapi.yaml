@@ -601,6 +601,35 @@ paths:
       responses:
         "200":
           description: Recent delivery logs
+  /api/v1/activities/send-email:
+    post:
+      summary: Send an outbound CRM email via Email Outbox and record an EMAIL activity
+      tags: [Activities]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Email queued in outbox and activity logged
+  /api/v1/activities/meetings:
+    post:
+      summary: Schedule a meeting activity and optionally enqueue an iCalendar (.ics) invite email
+      tags: [Activities]
+      security:
+        - cookieAuth: []
+      responses:
+        "201":
+          description: Meeting scheduled
+  /api/v1/activities/{activityId}/calendar.ics:
+    get:
+      summary: Export a MEETING activity as an RFC 5545 iCalendar (.ics) file
+      tags: [Activities]
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: RFC 5545 calendar file (text/calendar)
+        "400":
+          description: Activity is not a MEETING
   /api/v1/opportunities/{opportunityId}/estimations:
     get:
       summary: List resource estimations for an opportunity

@@ -37,6 +37,7 @@ public class WorkflowService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER')")
     public List<WorkflowRuleResponse> listRules() {
         requirePrincipal();
         return ruleRepository.findAllByOrderByCreatedAtDesc().stream()
@@ -92,6 +93,7 @@ public class WorkflowService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER')")
     public List<WorkflowExecutionResponse> listExecutions() {
         requirePrincipal();
         return executionRepository.findTop50ByOrderByExecutedAtDesc().stream()

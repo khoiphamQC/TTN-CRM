@@ -254,3 +254,53 @@ export function useUpdateTaskStatus() {
     },
   });
 }
+
+export function useSendCrmEmail() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      entityType: "OPPORTUNITY" | "LEAD" | "ACCOUNT";
+      entityId: string;
+      recipientEmail: string;
+      subject: string;
+      body: string;
+    }) => {
+      const data = await apiFetch<unknown>("/api/v1/activities/send-email", {
+        method: "POST",
+        body: JSON.stringify(input),
+      });
+      return activitySchema.parse(data);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["activities", variables.entityType, variables.entityId],
+      });
+    },
+  });
+}
+
+export function useScheduleMeeting() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: {
+      entityType: "OPPORTUNITY" | "LEAD" | "ACCOUNT";
+      entityId: string;
+      subject: string;
+      description?: string;
+      startAt: string;
+      durationMinutes?: number;
+      attendeeEmail?: string;
+    }) => {
+      const data = await apiFetch<unknown>("/api/v1/activities/meetings", {
+        method: "POST",
+        body: JSON.stringify(input),
+      });
+      return activitySchema.parse(data);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: ["activities", variables.entityType, variables.entityId],
+      });
+    },
+  });
+}

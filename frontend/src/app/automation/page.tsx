@@ -79,6 +79,8 @@ export default function AutomationPage() {
   const { data: session, isLoading: authLoading, isError: authError } = useCurrentUser();
   const logout = useLogout();
   const isAdmin = session?.role === "ORG_ADMIN";
+  const canViewAutomation =
+    session?.role === "ORG_ADMIN" || session?.role === "SALES_MANAGER";
 
   const { data: customFields = [], isLoading: cfLoading } = useCustomFieldDefinitions(
     undefined,
@@ -87,16 +89,22 @@ export default function AutomationPage() {
   const createCustomField = useCreateCustomField();
   const deleteCustomField = useDeleteCustomField();
 
-  const { data: rules = [], isLoading: rulesLoading } = useWorkflowRules(Boolean(session));
-  const { data: executions = [] } = useWorkflowExecutions(Boolean(session));
+  const { data: rules = [], isLoading: rulesLoading } = useWorkflowRules(
+    Boolean(session) && canViewAutomation
+  );
+  const { data: executions = [] } = useWorkflowExecutions(
+    Boolean(session) && canViewAutomation
+  );
   const createRule = useCreateWorkflowRule();
   const toggleRule = useToggleWorkflowRule();
   const deleteRule = useDeleteWorkflowRule();
 
   const { data: endpoints = [], isLoading: endpointsLoading } = useWebhookEndpoints(
-    Boolean(session)
+    Boolean(session) && canViewAutomation
   );
-  const { data: deliveries = [] } = useWebhookDeliveries(Boolean(session));
+  const { data: deliveries = [] } = useWebhookDeliveries(
+    Boolean(session) && canViewAutomation
+  );
   const createEndpoint = useCreateWebhookEndpoint();
   const toggleEndpoint = useToggleWebhookEndpoint();
   const deleteEndpoint = useDeleteWebhookEndpoint();
@@ -392,7 +400,13 @@ export default function AutomationPage() {
         </div>
       )}
 
-      {tab === "WORKFLOWS" && (
+      {tab === "WORKFLOWS" && !canViewAutomation && (
+        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
+          Chỉ <strong>ORG_ADMIN</strong> hoặc <strong>SALES_MANAGER</strong> mới có quyền xem Workflow Rules và lịch sử thực thi.
+        </div>
+      )}
+
+      {tab === "WORKFLOWS" && canViewAutomation && (
         <div className="mt-6 space-y-6">
           {isAdmin && (
             <form
@@ -561,7 +575,13 @@ export default function AutomationPage() {
         </div>
       )}
 
-      {tab === "WEBHOOKS" && (
+      {tab === "WEBHOOKS" && !canViewAutomation && (
+        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
+          Chỉ <strong>ORG_ADMIN</strong> hoặc <strong>SALES_MANAGER</strong> mới có quyền xem Webhook Endpoints và lịch sử gửi.
+        </div>
+      )}
+
+      {tab === "WEBHOOKS" && canViewAutomation && (
         <div className="mt-6 space-y-6">
           {newSecret && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">

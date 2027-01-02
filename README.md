@@ -58,6 +58,7 @@ Các CRM phổ thông thường dừng lại ở bước chốt deal, khiến do
 - **File Attachments (S3 / MinIO):** Đính kèm tài liệu cho `Requirement Brief`, `Quotation`, `Contract`; cô lập path `{tenantId}/{entityType}/{entityId}/...` và kiểm soát định dạng an toàn.
 - **Async Email Worker (Outbox + RabbitMQ + SMTP/Mailpit):** Tự động gửi email mời thành viên, thông báo duyệt báo giá và quét nhắc hạn Task/Milestone có chống trùng (`dedup_key`) và retry backoff.
 - **Custom Fields, Workflow Automation &amp; Webhooks:** Trường động JSONB cho `LEAD`/`OPPORTUNITY` có validate kiểu/bắt buộc; rule tự động (`LEAD_CREATED`, `OPPORTUNITY_WON`, `OPPORTUNITY_LOST` → `CREATE_TASK`/`SEND_NOTIFICATION`/`DISPATCH_WEBHOOK`); Webhook ký `HMAC-SHA256` kèm SSRF guard.
+- **Calendar iCalendar (`.ics`) &amp; Outbound CRM Email:** Gửi email trực tiếp từ `Lead`/`Opportunity` qua Email Outbox (lưu vào `Activities Timeline`), đặt lịch họp chuẩn RFC 5545 xuất file `.ics` tương thích Google Calendar / Outlook / Apple Calendar.
 - **Cô lập dữ liệu tuyệt đối:** PostgreSQL `FORCE ROW LEVEL SECURITY` (`V1`–`V12`) kết hợp DB role `ttncrm_app` (`NOBYPASSRLS`) và phân quyền 5 roles (`ORG_ADMIN`, `SALES_MANAGER`, `SALES_REP`, `PRESALES`, `DELIVERY`).
 
 ---
@@ -78,7 +79,7 @@ flowchart LR
 | **Multi-Tenancy Fail-Closed** | Xác thực JWT + HTTP-only Cookie; cô lập mọi bảng theo `tenant_id` qua `FORCE ROW LEVEL SECURITY`. |
 | **Modular Monolith (Java 21)** | Tách rõ ranh giới `identity`, `tenancy`, `crm`, `sales`, `activities`, `outsourcing`, `commercial`, `attachment`, `notification`, `reporting`. |
 | **Async Outbox &amp; Object Storage** | Giao tiếp S3-compatible qua MinIO; gửi email tin cậy theo Outbox Pattern + RabbitMQ + Dead-Letter Queue. |
-| **Quality &amp; Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests (`29` tests), Playwright E2E/Feature suite (`11` tests), TypeScript strict &amp; CI. |
+| **Quality &amp; Security Gate** | JUnit 5 + Live PostgreSQL RLS Integration Tests (`30` tests), Playwright E2E/Feature suite (`11` tests), TypeScript strict &amp; CI. |
 
 ---
 

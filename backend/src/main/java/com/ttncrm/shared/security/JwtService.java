@@ -6,9 +6,13 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Date;
+import java.util.Locale;
 import java.util.UUID;
 import javax.crypto.SecretKey;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,7 +22,32 @@ public class JwtService {
     private final long accessTtlSeconds;
 
     public JwtService(JwtProperties properties) {
-        this.signingKey = Keys.hmacShaKeyFor(properties.secret().getBytes(StandardCharsets.UTF_8));
+        this(properties, false, false);
+    }
+
+    @Autowired
+    public JwtService(JwtProperties properties, CookieProperties cookieProperties, Environment environment) {
+        this(
+                properties,
+                cookieProperties.secure(),
+                Arrays.stream(environment.getActiveProfiles())
+                        .anyMatch(p -> "prod".equalsIgnoreCase(p) || "production".equalsIgnoreCase(p))
+        );
+    }
+
+    private JwtService(JwtProperties properties, boolean secureCookie, boolean prodProfile) {
+        String secret = properties.secret();
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("TTNCRM_JWT_SECRET must be at least 32 bytes long");
+        }
+        String lower = secret.toLowerCase(Locale.ROOT);
+        if ((prodProfile || secureCookie)
+                && (lower.contains("dev-only") || lower.contains("change-in-production"))) {
+            throw new IllegalStateException(
+                    "Refusing to start with default dev JWT secret when production profile or secure cookies are enabled"
+            );
+        }
+        this.signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.accessTtlSeconds = properties.accessTtlSeconds();
     }
 

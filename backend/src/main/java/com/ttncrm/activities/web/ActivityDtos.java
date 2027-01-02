@@ -3,6 +3,9 @@ package com.ttncrm.activities.web;
 import com.ttncrm.activities.domain.ActivityType;
 import com.ttncrm.activities.domain.TaskPriority;
 import com.ttncrm.activities.domain.TaskStatus;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -63,5 +66,23 @@ public final class ActivityDtos {
 
     public record UpdateTaskStatusRequest(
             @NotNull TaskStatus status
+    ) {}
+
+    public record SendCrmEmailRequest(
+            @NotBlank String entityType,
+            @NotNull UUID entityId,
+            @NotBlank @Email @Size(max = 255) String recipientEmail,
+            @NotBlank @Size(max = 255) String subject,
+            @NotBlank @Size(max = 8000) String body
+    ) {}
+
+    public record ScheduleMeetingRequest(
+            @NotBlank String entityType,
+            @NotNull UUID entityId,
+            @NotBlank @Size(max = 255) String subject,
+            @Size(max = 4000) String description,
+            @NotNull Instant startAt,
+            @Min(15) @Max(480) Integer durationMinutes,
+            @Email @Size(max = 255) String attendeeEmail
     ) {}
 }
