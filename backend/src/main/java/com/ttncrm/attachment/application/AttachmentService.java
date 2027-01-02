@@ -147,6 +147,8 @@ public class AttachmentService {
             throw new ApiException(HttpStatus.FORBIDDEN, "TENANT_ISOLATION_VIOLATION", "Truy cập file không hợp lệ");
         }
 
+        verifyTargetExistsForTenant(entity.getEntityType(), entity.getEntityId());
+
         byte[] content = objectStorage.getObject(entity.getStorageKey());
         return new DownloadedFile(entity.getOriginalFilename(), entity.getContentType(), content);
     }

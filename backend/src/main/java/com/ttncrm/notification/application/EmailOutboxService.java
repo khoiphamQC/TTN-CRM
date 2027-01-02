@@ -8,7 +8,10 @@ import com.ttncrm.shared.tenancy.TenantContext;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -134,6 +137,69 @@ public class EmailOutboxService {
                 + "</div>";
 
         enqueue(tenantId, EmailEventType.QUOTATION_APPROVED, "QUOTATION_APPROVED:" + quotationId, recipientEmail, subject, html);
+    }
+
+    @Transactional
+    public void enqueueOutboundEmail(
+            UUID tenantId,
+            UUID activityId,
+            String recipientEmail,
+            String subject,
+            String bodyText,
+            String senderName
+    ) {
+        String safeBody = escapeHtml(bodyText).replace("\r\n", "<br/>").replace("\n", "<br/>");
+        String html = "<div style=\"font-family:sans-serif;line-height:1.6;color:#0f172a\">"
+                + "<p>" + safeBody + "</p>"
+                + "<hr style=\"border:none;border-top:1px solid #e2e8f0;margin:20px 0\"/>"
+                + "<p style=\"color:#64748b;font-size:12px\">Gửi từ TTNCRM bởi <strong>"
+                + escapeHtml(senderName) + "</strong></p>"
+                + "</div>";
+
+        enqueue(
+                tenantId,
+                EmailEventType.CRM_OUTBOUND_EMAIL,
+                "OUTBOUND:" + activityId,
+                recipientEmail,
+                subject,
+                html
+        );
+    }
+
+    @Transactional
+    public void enqueueMeetingInvite(
+            UUID tenantId,
+            UUID activityId,
+            String attendeeEmail,
+            String subject,
+            String description,
+            Instant startAt,
+            Instant endAt,
+            String icsDownloadPath
+    ) {
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(ZoneOffset.UTC);
+        String baseUrl = emailProperties.getFrontendBaseUrl().replaceAll("/+$", "");
+        String icsUrl = baseUrl + icsDownloadPath;
+        String safeDesc = description != null && !description.isBlank()
+                ? "<p>" + escapeHtml(description).replace("\r\n", "<br/>").replace("\n", "<br/>") + "</p>"
+                : "";
+        String html = "<div style=\"font-family:sans-serif;line-height:1.6;color:#0f172a\">"
+                + "<h2>Lời mời họp: " + escapeHtml(subject) + "</h2>"
+                + "<p><strong>Thời gian:</strong> " + escapeHtml(fmt.format(startAt))
+                + " – " + escapeHtml(fmt.format(endAt)) + "</p>"
+                + safeDesc
+                + "<p>Tải file lịch chuẩn iCalendar (.ics) để thêm vào Google Calendar / Outlook / Apple Calendar: "
+                + "<a href=\"" + escapeHtml(icsUrl) + "\">" + escapeHtml(icsUrl) + "</a></p>"
+                + "</div>";
+
+        enqueue(
+                tenantId,
+                EmailEventType.MEETING_INVITE,
+                "MEETING:" + activityId + ":" + attendeeEmail.trim().toLowerCase(Locale.ROOT),
+                attendeeEmail,
+                "[Lịch họp] " + subject,
+                html
+        );
     }
 
     @Transactional(readOnly = true)

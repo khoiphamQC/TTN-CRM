@@ -41,6 +41,7 @@ import {
   useTransitionQuotation,
 } from "@/features/commercial/use-commercial";
 import { AttachmentSection } from "@/components/attachments/attachment-section";
+import { EmailMeetingComposer } from "@/components/activities/email-meeting-composer";
 import { CustomFieldsPanel } from "@/components/custom-fields/custom-fields-panel";
 import { ManageStagesModal } from "@/components/pipeline/manage-stages-modal";
 import {
@@ -830,6 +831,7 @@ function OpportunityDetailDrawer({
           {/* Activities Timeline Section */}
           <section className="space-y-3">
             <h3 className="text-sm font-semibold text-[#0f172a]">Activities Timeline ({activities.length})</h3>
+            <EmailMeetingComposer entityType="OPPORTUNITY" entityId={opp.id} />
             <form
               onSubmit={activityForm.handleSubmit(async (values) => {
                 setDrawerError(null);
@@ -893,7 +895,19 @@ function OpportunityDetailDrawer({
                       </span>
                     </div>
                     {act.description && <p className="mt-1.5 text-xs text-[#475569]">{act.description}</p>}
-                    <p className="mt-1 text-[11px] text-[#94a3b8]">Ghi nhận bởi {act.createdByName}</p>
+                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                      <p className="text-[11px] text-[#94a3b8]">Ghi nhận bởi {act.createdByName}</p>
+                      {act.activityType === "MEETING" && (
+                        <a
+                          href={`/api/v1/activities/${act.id}/calendar.ics`}
+                          download
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-50"
+                        >
+                          <Calendar className="h-3 w-3" aria-hidden="true" />
+                          Tải lịch .ics
+                        </a>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

@@ -67,6 +67,7 @@ public class WebhookService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER')")
     public List<WebhookEndpointResponse> listEndpoints() {
         requirePrincipal();
         return endpointRepository.findAllByOrderByCreatedAtDesc().stream()
@@ -139,6 +140,7 @@ public class WebhookService {
     }
 
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('ORG_ADMIN', 'SALES_MANAGER')")
     public List<WebhookDeliveryResponse> listDeliveries() {
         requirePrincipal();
         return deliveryRepository.findTop50ByOrderByDeliveredAtDesc().stream()

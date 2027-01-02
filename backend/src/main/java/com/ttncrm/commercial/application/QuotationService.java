@@ -306,7 +306,8 @@ public class QuotationService {
     @Transactional(readOnly = true)
     public void verifyExistsForTenant(UUID quotationId) {
         UUID tenantId = requirePrincipal().tenantId();
-        quotationRepository.findByIdAndTenantId(quotationId, tenantId)
+        var quotation = quotationRepository.findByIdAndTenantId(quotationId, tenantId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "QUOTATION_NOT_FOUND", "Không tìm thấy Quotation"));
+        opportunityService.verifyReadAccess(quotation.getOpportunityId());
     }
 }

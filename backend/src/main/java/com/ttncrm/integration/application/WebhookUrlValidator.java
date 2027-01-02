@@ -82,6 +82,15 @@ public class WebhookUrlValidator {
                 || address.isMulticastAddress()) {
             throw invalidUrl("Webhook URL cannot target private, loopback, or link-local IP ranges");
         }
+        byte[] bytes = address.getAddress();
+        if (bytes.length == 4) {
+            int b0 = bytes[0] & 0xFF;
+            int b1 = bytes[1] & 0xFF;
+            // RFC 6598 Carrier-Grade NAT (100.64.0.0/10)
+            if (b0 == 100 && (b1 & 0xC0) == 64) {
+                throw invalidUrl("Webhook URL cannot target private CGNAT IP range (100.64.0.0/10)");
+            }
+        }
     }
 
     private static boolean isIpLiteral(String host) {

@@ -23,6 +23,7 @@ import {
   useUpdateLeadStatus,
 } from "@/features/crm/use-crm";
 import { AppShell } from "@/components/layout/app-shell";
+import { EmailMeetingComposer } from "@/components/activities/email-meeting-composer";
 import { CustomFieldsPanel } from "@/components/custom-fields/custom-fields-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -197,11 +198,10 @@ export default function LeadsPage() {
                   key={tab.value}
                   type="button"
                   onClick={() => setStatusFilter(tab.value)}
-                  className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                    statusFilter === tab.value
+                  className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${statusFilter === tab.value
                       ? "bg-slate-900 text-white"
                       : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -492,14 +492,26 @@ export default function LeadsPage() {
                 </div>
 
                 {selectedLead && (
-                  <CustomFieldsPanel
-                    entityType="LEAD"
-                    entityId={selectedLead.id}
-                    readOnly={
-                      selectedLead.status === "CONVERTED" ||
-                      selectedLead.status === "DISQUALIFIED"
-                    }
-                  />
+                  <>
+                    <CustomFieldsPanel
+                      entityType="LEAD"
+                      entityId={selectedLead.id}
+                      readOnly={
+                        selectedLead.status === "CONVERTED" ||
+                        selectedLead.status === "DISQUALIFIED"
+                      }
+                    />
+                    <div className="mt-4 border-t border-slate-200 pt-4">
+                      <p className="mb-2 text-xs font-semibold text-slate-800">
+                        Liên hệ nhanh &amp; Lịch họp
+                      </p>
+                      <EmailMeetingComposer
+                        entityType="LEAD"
+                        entityId={selectedLead.id}
+                        defaultRecipientEmail={selectedLead.email}
+                      />
+                    </div>
+                  </>
                 )}
               </form>
             )}
